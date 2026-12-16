@@ -101,8 +101,13 @@ def all_contacts(search=None, page_size=1000):
         page += 1          # the API pages with page=, not offset=
 
 
+def norm_id(v) -> str:
+    return str(v or "").strip().lstrip("+")
+
+
 def find_by_telegram_id(tid: str):
-    return next((c for c in all_contacts() if str(c.get("telegramId")) == str(tid)), None)
+    t = norm_id(tid)
+    return next((c for c in all_contacts() if norm_id(c.get("telegramId")) == t), None)
 
 
 def state_path() -> str:
@@ -129,12 +134,15 @@ def cmd_send(a) -> None:
     if not msg or len(msg) > 4096:
         sys.exit("message must be 1 to 4096 characters")
     contact = find_by_telegram_id(a.user_id)
-    if contact and any((t.get("name") or "").lower() == DNC_TAG for t in contact.get("tags") or []):
+    # Fail closed: send only to people already in the CRM, so the do-not-contact check always runs.
+    if contact is None:
+        sys.exit("refused: no CRM contact with that Telegram ID. Add the contact first (add-contact), then send.")
+    if any((t.get("name") or "").strip().lower() == DNC_TAG for t in contact.get("tags") or []):
         sys.exit(f"refused: contact is tagged {DNC_TAG}")
     cap = int(os.environ.get("CHAINRM_DAILY_CAP", "15"))
     st = load_send_state()
     remaining = (call("GET", "/settings").get("rateLimit") or {}).get("remaining")
-    print(f"to: {contact.get('displayName') if contact else 'unknown contact'} ({a.user_id})")
+    print(f"to: {contact.get('displayName') or 'no name'} ({a.user_id})")
     print(f"local sends today: {st['count']}/{cap}; account budget remaining: {remaining}")
     print("message:\n" + msg)
     if st["count"] >= cap:

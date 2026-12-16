@@ -119,14 +119,21 @@ def main() -> None:
     state_path = os.path.join(state_dir, "dkim_state.json")
     state = json.load(open(state_path)) if os.path.isfile(state_path) else {}
 
-    holds, changes, new_state = [], [], {}
+    holds, changes, new_state, errors = [], [], {}, 0
     for d in load_domains(args):
         for s in selectors:
             k = f"{s}._domainkey.{d}"
             try:
                 r = inspect(d, s)
             except RuntimeError as e:
+                # Fail closed: keep the last known state, and keep the domain held if it was held.
                 print(f"{k:<45} ERROR {e}")
+                errors += 1
+                prev = state.get(k, {})
+                if prev:
+                    new_state[k] = prev
+                if prev.get("status") in ("MISSING", "EMPTY"):
+                    holds.append(d)
                 continue
             prev = state.get(k, {})
             if r["status"] in ("OK", "WEAK") and prev.get("fp") and prev["fp"] != r["fp"]:
@@ -147,6 +154,8 @@ def main() -> None:
         json.dump(new_state, f, indent=1)
     with open(os.path.join(state_dir, "dkim_holds.txt"), "w") as f:
         f.write("".join(f"{d} dkim\n" for d in sorted(set(holds))))
+    if errors:
+        changes.append(f"{errors} lookup(s) failed; last known state kept for those keys")
     if changes:
         alert("DKIM watch\n" + "\n".join(changes[:30]))
     print(f"\nstored state; {len(set(holds))} domain(s) on hold; {len(changes)} change(s) alerted")

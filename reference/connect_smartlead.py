@@ -139,7 +139,9 @@ def main() -> None:
         if not pw.strip():
             sys.exit("no password given")
         res = call("POST", "/email-accounts/save", {**body, "password": pw})
-        print(json.dumps(res, indent=2)[:1000])
+        del pw
+        safe = {k: v for k, v in (res or {}).items() if k in ("ok", "id", "email_account_id", "message", "status")} if isinstance(res, dict) else {}
+        print(json.dumps(safe or {"result": "saved; response hidden"}, indent=2))
 
     elif args.cmd == "warmup":
         if not args.off and not (5 <= args.per_day <= 40 and 1 <= args.rampup <= 5 and 20 <= args.reply_rate <= 50):

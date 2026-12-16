@@ -67,7 +67,7 @@ When someone says stop, not interested, remove me, or anything close:
 4. Add their email to the sequencer's block list too, if you have it.
 5. Never message them again from any account on your team.
 
-Check the `do-not-contact` tag before every campaign start and every scripted send. The reference client skips tagged contacts.
+Check the `do-not-contact` tag before every campaign start and every scripted send. The reference client refuses a send to a tagged contact, and it refuses a send to anyone who is not yet a CRM contact, so the check cannot be skipped.
 
 ## When messages fail
 
