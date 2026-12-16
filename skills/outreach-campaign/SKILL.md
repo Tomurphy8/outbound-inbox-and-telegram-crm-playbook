@@ -1,6 +1,6 @@
 ---
 name: outreach-campaign
-description: Run a Telegram outreach campaign through ChainBD (formerly ChainRM) for people who know you or asked to hear from you - build the list from tags, drop do-not-contact, check each live thread, draft a personal first line per person, queue drafts for human approval, one follow-up, log every touch. Use for "Telegram campaign", "DM follow-ups", "message event contacts", "ChainBD campaign", "partner outreach on Telegram".
+description: Run a Telegram outreach campaign through ChainBD (formerly ChainRM) for people who know you or asked to hear from you: build the list from tags, drop do-not-contact, check each live thread, draft a personal first line per person, queue drafts for human approval, one follow-up, log every touch. Use for "Telegram campaign", "DM follow-ups", "message event contacts", "ChainBD campaign", "partner outreach on Telegram".
 ---
 
 # Outreach campaign (ChainBD and Telegram)
@@ -38,7 +38,7 @@ Do not use it for cold lists of strangers, scraped group members or bought lists
 6. Show the owner the list and every draft. Stop and ask. Remove anyone the owner removes.
 7. Queue the approved drafts: `python3 reference/chainrm_client.py queue --recipient <username> --body "<text>" --apply`.
    Telegram items carry the `no_reply_since` check, so a send is cancelled if the person replies first.
-8. A person approves the queue in the ChainBD app. The agent never approves (API keys get 403 by design).
+8. A person approves the queue in the ChainBD app. The agent never approves (the approve endpoint returns 403 for any API key).
 9. Tag every contact with the campaign tag: `chainrm_client.py tag --telegram-id <id> --tag-id <tag> --apply`.
 10. Day 4 to 7: one follow-up only to people with no reply, through the same queue. Then stop.
 11. On any "stop", "remove me" or similar: add `do-not-contact` the same day and cancel their queued items.

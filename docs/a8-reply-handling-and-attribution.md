@@ -1,6 +1,6 @@
 # A8. Reply handling and attribution
 
-A positive reply that waits a day often goes cold. A removal request that gets a follow-up becomes a spam complaint. This doc sets how replies are labelled, who acts on each label, how a hot reply reaches a person within minutes, and how every meeting traces back to the campaign and version that produced it.
+Answer positive replies within 30 minutes and stop all mail at once after a removal request. A positive reply that waits a day often goes cold, and a follow-up after a removal request often turns into a spam complaint.
 
 ## Reply labels
 
@@ -65,7 +65,7 @@ Build it like this:
 
 ## Channel upgrade
 
-Email starts the conversation. Close it on the channel the buyer prefers.
+Move the conversation to the channel the buyer prefers.
 
 1. Positive reply: offer two specific times for a call, or a booking link (tagged, see below) in the reply.
 2. If the buyer works in crypto, fintech or a market where Telegram is the default work chat, offer Telegram: "Happy to move this to Telegram if that's easier, I'm @jordanlee." Only move when they agree. See [B4](b4-email-to-telegram-handoff.md).

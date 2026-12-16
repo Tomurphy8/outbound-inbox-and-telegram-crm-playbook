@@ -2,39 +2,37 @@
 
 ChainRM (now ChainBD) is a CRM that runs on top of your own Telegram account. This guide calls it ChainBD from here on. The public site is https://trychainrm.com and the app and API live at https://app.trychainrm.com.
 
-Disclosure: ChainBD is built by the author of this playbook. Part A of this guide works with any CRM. Part B shows how to plug the email stack into ChainBD.
+## What it is for
 
-## The problem it solves
-
-Many crypto, fintech and payments deals do not live in email. They live in Telegram:
+Many crypto, fintech and payments deals run in Telegram:
 
 - A partner manager adds you to a shared group named "Acme <> Partner".
 - A founder you met at an event sends you a DM instead of an email.
 - A deal moves from intro, to call, to legal, all inside one chat thread.
 
-A standard CRM sees none of this. Reps copy notes by hand, or the notes never arrive. ChainBD reads your Telegram dialogs (with your login), and turns chats, groups and folders into CRM records. You keep working in Telegram. The CRM follows the chats.
+Reps often copy these chats into a CRM by hand, or skip them. ChainBD reads your Telegram dialogs (with your login) and turns chats, groups and folders into CRM records. You keep working in Telegram.
 
-## Who it fits
+## Who uses it
 
-| Team | Why it fits |
+| Team | Why Telegram matters |
 |---|---|
 | Crypto BD desks | Counterparties, protocols, funds and market makers answer on Telegram first |
 | Fintech and payments partnerships | Banking partners, PSPs, on-ramp and off-ramp providers often run deal groups on Telegram |
 | Ecosystem and developer relations | Hundreds of project groups, each one a relationship to track |
-| Founders doing their own sales | One place for the deals that live in DMs |
+| Founders doing their own sales | Many deals run in DMs |
 
 It fits less well when your buyers never use Telegram. For those buyers, use Part A (email) and any CRM.
 
 ## What it does
 
 ### Dialogs and folders
-ChainBD lists your Telegram dialogs: DMs, groups and channels, with the last message, unread count and type. It also reads your Telegram folders. A folder in Telegram is a saved list of chats (for example "Partners", "Prospects", "Events"). ChainBD uses each folder's list of chats to filter contacts and companies. If you already sort chats into folders in Telegram, that structure carries over without extra work.
+ChainBD lists your Telegram dialogs: DMs, groups and channels, with the last message, unread count and type. It also reads your Telegram folders. A folder in Telegram is a saved list of chats (for example "Partners", "Prospects", "Events"). ChainBD uses each folder's list of chats to filter contacts and companies. If you already sort chats into folders in Telegram, ChainBD uses those folders as they are.
 
 ### Contacts
 A contact is a person record. It holds a display name, Telegram ID and username, phone, email, X handle, LinkedIn URL, job title, website, company link and notes. ChainBD records the chat a contact came from (`sourceChatId`), so you can filter contacts by folder later. You can import contacts from the members of chats you are in, from CSV, or create them by hand or by API.
 
 ### Tags
-Tags are labels on contacts: `source:email`, `event:token-summit-2026-11`, `do-not-contact`. Tags drive filters, campaigns and reports. A clear tag scheme is the most useful thing you can set up on day one (see [B2](b2-setup.md)).
+Tags are labels on contacts: `source:email`, `event:token-summit-2026-11`, `do-not-contact`. Tags drive filters, campaigns and reports. Set up the tag scheme on day one (see [B2](b2-setup.md)).
 
 ### Companies linked to chats
 A company record links to one or more Telegram chats. A deal group called "Acme <> Partner" can link to the company "Partner". ChainBD can parse chat titles in that shape if you set "My Company Name" in Settings, so it knows which side of the "<>" is you.
@@ -55,7 +53,7 @@ The AI Task Manager scans recent and unreplied chats and finds messages that nee
 | deadline | deadline, due, by tomorrow, urgent, asap |
 | action_item | send, share, provide, prepare, review |
 
-Each detection becomes a task you can complete or dismiss. This catches the "can you send the deck by Friday" line that gets buried under 40 other chats.
+Each detection becomes a task you can complete or dismiss. For example, "can you send the deck by Friday" becomes a deadline task.
 
 ### Wallet and on-chain enrichment
 You can attach an EVM wallet to a contact, and ChainBD adds on-chain activity and treasury signals to the record.
@@ -113,8 +111,8 @@ Many teams run a public or partner Telegram group where the same ten questions c
 
 - It does not send cold email. Part A covers email; the sequencer sends it.
 - It does not make Telegram outreach safe at high volume. Telegram limits accounts that send unwanted messages. ChainBD paces sends, and you still choose whom to message. See [B5](b5-telegram-outreach-rules.md).
-- It does not give you permission to message people. Importing group members organizes your network. It is not consent.
-- It does not let an agent send on its own. Agents queue; humans approve.
+- It does not give you permission to message people. An import of group members is not consent to receive messages.
+- It does not let an agent send on its own. An agent can queue a message, and a person approves it in the app.
 - It does not replace your data protection duties. You remain the controller of the personal data you store.
 
 Next: [B2. Setup](b2-setup.md)

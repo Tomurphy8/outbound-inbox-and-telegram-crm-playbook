@@ -1,6 +1,6 @@
 ---
 name: cold-email-checklist
-description: Score cold email copy against a 10-point checklist plus step-1 deliverability rules and house style before it loads into a sequencer. Use every time cold email or follow-up copy is written, edited, reviewed or loaded - "write a cold email", "new version", "sequence", "subject line", "spintax", "copy review", "why did replies drop".
+description: Score cold email copy against a 10-point checklist plus step-1 deliverability rules and house style before it loads into a sequencer. Use every time cold email or follow-up copy is written, edited, reviewed or loaded: "write a cold email", "new version", "sequence", "subject line", "spintax", "copy review", "why did replies drop".
 ---
 
 # Cold email checklist

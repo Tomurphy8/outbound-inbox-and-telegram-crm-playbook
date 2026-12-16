@@ -5,7 +5,7 @@ description: Label every cold email reply, route hot replies to a person within 
 
 # Reply triage
 
-Every reply gets one label, one owner and one next action. Hot replies reach a person within minutes. Detail:
+Give every reply one label, one owner and one next action. Send hot replies to a person within minutes. Detail:
 `docs/a8-reply-handling-and-attribution.md` and `docs/b4-email-to-telegram-handoff.md`.
 
 ## When to Use

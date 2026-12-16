@@ -1,8 +1,6 @@
 # A2. DNS authentication: MX, SPF, DKIM, DMARC
 
-Every sending domain needs four records before any inbox sends a single email: MX, SPF, DKIM and DMARC. Since February 2024, Gmail and Yahoo reject or junk mail that fails authentication, and Microsoft followed in 2025 for high-volume senders. This doc gives the exact records for the example domain `getacme.com`, the commands to check them, and how to read a message header.
-
-Replace `getacme.com` with your domain everywhere.
+Every sending domain needs four records before any inbox sends a single email: MX, SPF, DKIM and DMARC. Since February 2024, Gmail and Yahoo reject or junk mail that fails authentication, and Microsoft followed in 2025 for high-volume senders. The examples use the domain `getacme.com`. Replace it with your domain everywhere.
 
 ## What each record does
 
@@ -195,7 +193,7 @@ It exits 0 when every check passes, so cron can alert on a non-zero exit.
 
 ## Read a message header
 
-DNS checks prove the records exist. A header proves they work on real mail.
+A `dig` check shows that a record exists. To see that real mail passes, read the header of a test message.
 
 1. Send one normal email from the new inbox to a personal Gmail or Outlook address you control.
 2. In Gmail, open the message > three-dot menu > Show original. In Outlook, open the message > File > Properties (desktop) or View > View message details (web).

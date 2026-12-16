@@ -102,11 +102,11 @@ A webhook is faster than polling. Smartlead can call your URL on each `EMAIL_REP
 2. Every job writes a log line per run with the time and the result.
 3. A job that fails sends one alert, not one per minute. Keep state of the last alert.
 4. A job that changes live settings (caps, pauses) writes what it changed and how to undo it.
-5. Jobs that could spend money or send messages do not exist on the server. Those stay with people.
+5. Keep jobs that spend money or send messages off the server. People do those tasks.
 
 ## How Claude Code agents run the work
 
-Claude Code can do most of the routine work in this stack: draft copy, score it, build lists, check DNS, read reports, triage replies, and keep the CRM tidy. The skills in `skills/` ([C2](c2-claude-skills.md)) give it the procedures. The rules below keep people in charge of what leaves the building.
+Claude Code can draft copy, score it, build lists, check DNS, read reports, triage replies and update the CRM. The skills in `skills/` ([C2](c2-claude-skills.md)) give it the procedures. A person approves every send and every spend.
 
 ### Division of work
 
@@ -125,11 +125,11 @@ Claude Code can do most of the routine work in this stack: draft copy, score it,
 
 ### The gates
 
-1. **Dry run first.** Every script and every agent action that writes starts as a dry run. The agent shows the plan: which records, which leads, which settings. A person reads it.
-2. **Reviewer gate on copy.** No copy loads into a sequencer until it passes two checks: the scorer (automatic points, banned patterns, links in step 1) and a second agent that reads the copy cold, with only the checklist and the list description. The second agent does not see the first agent's reasoning, so it does not inherit its blind spots.
-3. **Approval for every send.** Email campaigns start only when a person clicks start. Telegram messages from agents go to the ChainBD outreach queue, and a person approves them in the app. API keys cannot approve a ChainBD send; the endpoint returns 403.
-4. **Approval for every spend.** Domains, mailboxes, plan upgrades, data credits, placement tests: the agent prepares an itemised cost table, and a person places the order.
-5. **Read-only keys for analysis.** An agent that reads reports gets a `read` key in ChainBD and the narrowest key the sequencer allows. Keys with write rights stay with the jobs that need them.
+1. Run every script and agent action that writes as a dry run first. The agent shows the plan (which records, which leads, which settings), and a person reads it.
+2. Load copy into a sequencer only after it passes two checks: the scorer (automatic points, banned patterns, links in step 1) and a second agent that reads the copy cold, with only the checklist and the list description. The second agent does not see the first agent's reasoning, so it does not inherit its blind spots.
+3. A person approves every send. Email campaigns start only when a person clicks start. Telegram messages from agents go to the ChainBD outreach queue, and a person approves them in the app. API keys cannot approve a ChainBD send; the endpoint returns 403.
+4. A person approves every spend. For domains, mailboxes, plan upgrades, data credits and placement tests, the agent prepares an itemised cost table and a person places the order.
+5. Give analysis agents read-only keys. An agent that reads reports gets a `read` key in ChainBD and the narrowest key the sequencer allows. Keys with write rights stay with the jobs that need them.
 
 ### Example: agent prompt for a weekly review
 

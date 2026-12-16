@@ -2,7 +2,7 @@
 
 Telegram is a personal messenger. People read it on their phone, next to messages from family. A message from a stranger who wants to sell something feels like an intrusion, and Telegram treats it that way: users can report it as spam with one tap, and reported accounts get limited.
 
-This section sets the rules for using ChainBD on Telegram inside Telegram's Terms of Service.
+Follow these rules to use ChainBD within Telegram's Terms of Service.
 
 ## Who you may message
 
@@ -18,7 +18,7 @@ This section sets the rules for using ChainBD on Telegram inside Telegram's Term
 | Someone whose handle you found on X, a website or a list | No (use email or their stated channel) | No consent to Telegram contact |
 | Anyone tagged `do-not-contact` | Never | They asked you to stop |
 
-An import is not permission. ChainBD can import members of chats you are in. That builds your map of the network. It does not mean those people agreed to a message from you.
+ChainBD can import members of chats you are in. An import does not mean those people agreed to a message from you.
 
 ## Volumes
 
@@ -54,7 +54,7 @@ Example first message to an event contact:
 
 - Never add people to a group without their consent. Ask first: "Mind if I start a group with you and our integration lead?"
 - ChainBD can add members to groups in bulk. Use it only for people who agreed, for example a customer's team joining a support group.
-- Read each group's rules. Many groups ban promotion. Respect it.
+- Read each group's rules. Many groups ban promotion. Follow the rules of each group.
 - Do not copy the same message into many groups.
 
 ## Removal requests
@@ -76,7 +76,7 @@ If messages stop arriving, or people say they did not get them:
 1. Open a chat with @SpamBot in Telegram and send `/start`. It tells you if your account is limited and until when.
 2. If limited: stop all outreach from that account. Keep only replies to people who write to you.
 3. Read the limit as feedback. Some recipients reported your messages. Review who you messaged and what you wrote.
-4. If you think the limit is a mistake, @SpamBot offers an appeal. Answer honestly.
+4. If you think the limit is a mistake, @SpamBot offers an appeal. Give accurate answers.
 5. Restart at a lower volume, only with people from the "Yes" rows above.
 
 ## What Telegram prohibits
@@ -102,7 +102,7 @@ Your CRM holds personal data: names, handles, phone numbers, messages.
 
 ## Out of scope for this playbook
 
-This playbook does not cover ban evasion, proxy rotation, replacement phone numbers for limited accounts, or sending the same message from many accounts. If an account is limited, the answer is fewer messages to people who expect them.
+This playbook does not cover ban evasion, proxy rotation, replacement phone numbers for limited accounts, or sending the same message from many accounts. If an account is limited, send fewer messages, and only to people who expect them.
 
 ## Pre-send checklist
 

@@ -1,6 +1,6 @@
 # B4. Email to Telegram handoff
 
-Email finds people. Telegram is where many crypto, fintech and payments deals then move fast. This section covers how a person moves from the email sequencer, an event, or a group intro into ChainBD, with the right tags and pipeline stage, and with their permission.
+Many crypto, fintech and payments deals move from email to Telegram after the first reply. Add each person to ChainBD from the sequencer, an event or a group intro, with the right tags and pipeline stage. Move to Telegram only with their permission.
 
 ## The three entry flows
 
@@ -96,7 +96,7 @@ Rules:
 
 - Never assume an X handle equals a Telegram username. People pick different names on each network, and the same name on Telegram can belong to someone else. Ask, or check that the profile links to the person.
 - If two records match at step 3 only, flag both for a human. Do not merge by script.
-- Search before every create. One person, one contact.
+- Search before every create, so each person has one contact.
 
 ## Flow 2: event contact
 
@@ -142,7 +142,7 @@ Move a deal forward only on evidence. "They seemed keen" is not evidence.
 
 ## Log every touch
 
-Every touch gets a campaign tag, so the CRM is the call sheet:
+Log every touch, with a campaign tag where one applies:
 
 | Touch | Where it is logged |
 |---|---|

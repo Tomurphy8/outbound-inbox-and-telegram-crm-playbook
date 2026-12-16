@@ -1,12 +1,12 @@
 ---
 name: deliverability-health-check
-description: Daily and weekly sending-domain checks - auth records, DKIM key changes, Spamhaus DBL and SURBL listings, bounce, unsubscribe and reply rates against kill-switch limits, seed placement and Google Postmaster status - with one table per domain and proposed actions. Use for "check our domains", "deliverability", "are we on a blocklist", "bounce rate is up", "emails going to spam", "weekly health review".
+description: Daily and weekly sending-domain checks (auth records, DKIM key changes, Spamhaus DBL and SURBL listings, bounce, unsubscribe and reply rates against kill-switch limits, seed placement, Google Postmaster status), with one table per domain and proposed actions. Use for "check our domains", "deliverability", "are we on a blocklist", "bounce rate is up", "emails going to spam", "weekly health review".
 ---
 
 # Deliverability health check
 
-Read-only checks on every sending domain and mailbox, then a short report with proposed actions. This skill changes
-no cap, pauses no campaign and sends no email. A person approves every action it proposes.
+Run read-only checks on every sending domain and mailbox, then write a short report with proposed actions. Do not
+change caps, pause campaigns or send email during the run. A person approves every proposed action.
 
 ## When to Use
 - Every morning (or let cron run the scripts and use this skill to read the logs).
@@ -28,7 +28,7 @@ no cap, pauses no campaign and sends no email. A person approves every action it
 | Warmup | sequencer warmup stats | 0 spam, score 95%+ | pull the inbox from campaigns until it recovers |
 
 "UNKNOWN" from a blocklist means the resolver was refused (Spamhaus answers 127.255.255.x, SURBL 127.0.0.1).
-Set `BLOCKLIST_RESOLVER` or `SPAMHAUS_DQS_KEY` and run again; unknown is not clean.
+Set `BLOCKLIST_RESOLVER` or `SPAMHAUS_DQS_KEY` and run again. Treat "UNKNOWN" as a failed check.
 
 ## Procedure
 1. Load the env: `set -a; . ~/.config/outbound-playbook/env; set +a`.
@@ -46,7 +46,7 @@ Set `BLOCKLIST_RESOLVER` or `SPAMHAUS_DQS_KEY` and run again; unknown is not cle
 
 ## Pitfalls
 - Public resolvers make every blocklist lookup "refused". A refused lookup looks clean if you only check for "listed".
-- Small samples lie. At about 7 replies per 1,000, a domain needs about 300 sends in the window before zero replies means anything.
+- Small samples give false signals. At about 7 replies per 1,000, a domain needs about 300 sends in the window before zero replies means anything.
 - Holiday weeks raise out-of-office replies everywhere; compare domains inside one window only.
 - Microsoft-hosted and gateway-protected recipients reply less (one operator's measured result: 0.33% vs 1.29% for
   Google-hosted). A domain that sent mostly to Microsoft-hosted leads looks weak without a deliverability problem.

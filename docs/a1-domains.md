@@ -1,7 +1,5 @@
 # A1. Sending domains
 
-This doc tells you which domains to buy for cold email, how many, where to buy them, and what to do with them before the first inbox exists.
-
 ## Why cold email goes out from lookalike domains
 
 Mailbox providers (Gmail, Outlook, Yahoo) score every message partly on the reputation of the domain in the `From` address. Cold email carries more risk than normal mail: some people mark it as spam, some addresses bounce, and a list can hold spam traps. Each of these events lowers the reputation of the sending domain.
@@ -26,7 +24,7 @@ Rules that follow from this:
 
 ## Naming patterns
 
-Pick names a reader connects to your brand at a glance. Short prefixes and suffixes work best.
+Pick names a reader connects to your brand at a glance. Use a short prefix or suffix.
 
 | Pattern | Example | Notes |
 |---|---|---|
@@ -72,7 +70,7 @@ Worked examples:
 | 10 inboxes | 4 | 1 | 5 |
 | 30 inboxes | 10 | 2 to 3 | 12 to 13 |
 
-Why not 10 inboxes on one domain: a domain is the unit that gets listed and the unit that gets a reputation score. If one domain holds half the fleet, one listing takes half your capacity. Small groups of inboxes spread that risk.
+Keep each domain to 3 inboxes or fewer. Blocklists and reputation scores apply to a whole domain. If one domain holds half the fleet, one listing takes half your capacity.
 
 ## Choosing a registrar
 
@@ -142,9 +140,9 @@ Filters look up every domain in the message body and links against blocklists su
 1. No link to the sending domain in the body or signature.
 2. No link at all in step 1 (see [A7](a7-copy-checklist.md)).
 3. No signature image hosted on the sending domain.
-4. If you use open or click tracking, use a custom tracking domain (see [A2](a2-dns-auth.md)). Better: turn tracking off.
+4. If you use open or click tracking, use a custom tracking domain (see [A2](a2-dns-auth.md)). If you can, turn tracking off.
 
-One operator found that listings came even with no links in the body: spam reports and spam-trap hits carry the `From` domain. Clean lists and low volume per inbox matter more than any body rule.
+One operator's domains got listed even with no links in the body, because spam reports and spam-trap hits carry the `From` domain. Verify every list and keep volume per inbox low.
 
 ## Fleet sheet
 

@@ -1,6 +1,6 @@
 # A6. Deliverability monitoring
 
-A fleet that was healthy last month can slide into spam this week. A DKIM record gets deleted in a DNS cleanup, a list with stale addresses bounces, a domain lands on a blocklist. This doc sets the daily and weekly checks, the numbers that stop sending, and what to do when a domain goes bad.
+A fleet that was healthy last month can slide into spam this week. For example, a DNS cleanup deletes a DKIM record, or a list with stale addresses bounces and the domain lands on a blocklist. Run the checks below every day and week, and stop sending when a number crosses its line.
 
 ## The routine
 
@@ -16,11 +16,11 @@ A fleet that was healthy last month can slide into spam this week. A DKIM record
 | Weekly | Microsoft SNDS (if you send from your own IPs) | sendersupport.olc.protection.outlook.com/snds | Green |
 | Monthly | Domain renewals, spare domain count, retired domains | Fleet sheet | 1 spare per 4 live domains |
 
-Automate the daily checks with cron on a small server and send the results to Telegram or Slack (see [C1](c1-automation-and-agents.md)). A check that only runs when someone remembers does not run.
+Automate the daily checks with cron on a small server and send the results to Telegram or Slack (see [C1](c1-automation-and-agents.md)).
 
 ## DKIM watch
 
-DKIM breaks quietly. The mail still sends; it just fails authentication and lands in spam. Common causes: a DNS host migration that drops TXT records, a key rotation in the admin console without a DNS update, or a reseller that re-provisions the domain.
+When DKIM breaks, nobody gets an error. The mail still sends, fails authentication and lands in spam. Common causes: a DNS host migration that drops TXT records, a key rotation in the admin console without a DNS update, or a reseller that re-provisions the domain.
 
 `reference/dkim_watch.py` checks each domain's DKIM record every morning:
 
@@ -40,7 +40,7 @@ python3 reference/dkim_watch.py --domains-file ~/.config/outbound-playbook/domai
 
 ## Blocklists
 
-Two lists matter most for sending domains:
+Check sending domains against these two lists:
 
 | List | What it lists | Lookup | Listed answer | Refused answer |
 |---|---|---|---|---|
@@ -49,7 +49,7 @@ Two lists matter most for sending domains:
 
 No answer (empty output) means not listed.
 
-The refused answers matter. Spamhaus and SURBL block queries that come through large public resolvers (Google `8.8.8.8`, Cloudflare `1.1.1.1`, many cloud default resolvers). A refused query returns a code that a naive script reads as "listed", or worse, a script that only checks for empty output reads every domain as clean. Fix:
+Watch for refused answers. Spamhaus and SURBL block queries that come through large public resolvers (Google `8.8.8.8`, Cloudflare `1.1.1.1`, many cloud default resolvers). A refused query returns a code that a naive script reads as "listed", or worse, a script that only checks for empty output reads every domain as clean. To avoid this:
 
 1. Run your own recursive resolver on the monitoring server (for example `unbound`), or
 2. Get a free Spamhaus Data Query Service (DQS) key and query `<key>.dbl.dq.spamhaus.net` instead.
@@ -132,7 +132,7 @@ How to use it:
 1. Compute it for every domain over the same 14-day window. Compare domains with each other inside that window only. A holiday week raises out-of-office replies for every domain, so gauges from different months are not comparable.
 2. Rank domains with 100+ first emails into thirds. Note the fleet median.
 3. Flag a domain when its count is much lower than the fleet would predict, using an exact binomial test: given the domain's sends and the fleet's rate on the same days, how likely is a count this low by chance? Under 10% (gauge) or 5% (reply rate) counts as a real shortfall.
-4. Small domains need patience. At about 7 replies per 1,000, a domain needs about 300 first emails before even zero replies is a significant signal.
+4. A domain with few sends needs time. At about 7 replies per 1,000, a domain needs about 300 first emails before even zero replies is a significant signal.
 5. A flagged domain gets a seed test. If seeds or a blocklist confirm a problem, rest it. If not, look at the list and copy it received.
 
 One operator's measured result: the fleet gauge ran at about 7 out-of-office plus human replies per 1,000 first emails over a 14-day window (Dec 2026).
@@ -159,7 +159,7 @@ Rotation rules:
 
 Blocklist operators ask who you are and how you send. A public policy page on your main site answers both, and some removal forms ask for its link.
 
-Template for `https://acme.com/email-policy` (edit every line to match how you actually send):
+Template for `https://acme.com/email-policy` (edit every line to match how you send):
 
 ```markdown
 # Email policy
@@ -195,7 +195,7 @@ Delisting steps:
 3. Use the list's removal form. Give: the domain, what it is (a sending domain for `acme.com` that redirects there), how you send (the policy above), the policy link, a monitored contact address, and what you changed.
 4. Submit one domain at a time, by hand. Removal forms use bot checks; do not script them.
 5. Record the request date and reference number in the fleet sheet.
-6. Keep the domain resting until the lookup comes back clean. Removal is at the list's discretion; plan with spares, not with delisting.
+6. Keep the domain resting until the lookup comes back clean. Removal is at the list's discretion, so keep warmed spares ready.
 
 ## Checklist
 

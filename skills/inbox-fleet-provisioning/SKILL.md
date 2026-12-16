@@ -1,6 +1,6 @@
 ---
 name: inbox-fleet-provisioning
-description: Set up cold-email sending domains and mailboxes end to end - lookalike domains, MX, SPF, DKIM and DMARC records, Google Workspace users through the Admin SDK, 2-step verification and app passwords or OAuth, the Smartlead connection, warmup settings and the first health check. Use for "set up sending domains", "add inboxes", "new mailbox fleet", "replace a burned domain", "connect inboxes to Smartlead", "start warmup".
+description: Set up cold-email sending domains and mailboxes end to end: lookalike domains, MX, SPF, DKIM and DMARC records, Google Workspace users through the Admin SDK, 2-step verification and app passwords or OAuth, the Smartlead connection, warmup settings and the first health check. Use for "set up sending domains", "add inboxes", "new mailbox fleet", "replace a burned domain", "connect inboxes to Smartlead", "start warmup".
 ---
 
 # Inbox fleet provisioning
@@ -66,7 +66,7 @@ reference/health_check.sh getacme.com
 - Users cannot be created on an unverified secondary domain. Publish the verification TXT first.
 - The main brand domain and owned brand-adjacent domains never join the fleet. A listing there hits company mail.
 - Cheap TLDs attract blocklist listings (one operator saw all 16 .info sending domains listed on SURBL). Buy .com.
-- Invented sender personas break trust and can break law in some markets. Every sender is a real team member.
+- Invented sender personas mislead readers and can breach marketing law in some markets. Every sender is a real team member.
 - Microsoft 365: connect through OAuth and keep tenant security defaults and MFA on.
 
 ## Verification

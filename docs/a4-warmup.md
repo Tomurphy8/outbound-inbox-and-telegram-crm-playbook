@@ -1,6 +1,6 @@
 # A4. Warmup
 
-A new mailbox on a new domain has no sending history. If it sends 40 cold emails on day one, filters see a stranger shouting, and the mail goes to spam. Warmup builds a short, positive history first.
+A new mailbox on a new domain has no sending history. If it sends 40 cold emails on day one, filters treat that volume from an unknown sender as spam. Warmup builds a short, positive history first.
 
 ## What warmup does
 
@@ -106,9 +106,9 @@ Hard limits:
 
 To add capacity, add mailboxes and domains. Do not raise the per-mailbox cap.
 
-## Keep warmup on forever
+## Keep warmup on during campaigns
 
-Turn warmup down during campaigns, never off. Live cold traffic produces a low reply rate (a few percent at best). Warmup keeps a steady flow of opens, replies and spam rescues that balances it. Mailboxes that drop warmup when campaigns start often lose placement within weeks.
+During campaigns, turn warmup down to 10 to 20 a day. Do not turn it off. Live cold traffic produces a low reply rate (a few percent at best). Warmup keeps a steady flow of opens, replies and spam rescues that balances it. Mailboxes that drop warmup when campaigns start often lose placement within weeks.
 
 ## When to pause warmup
 
@@ -133,7 +133,7 @@ Smartlead shows per mailbox (and returns through `GET /email-accounts/{id}/warmu
 | Reputation / health score | Vendor's own score from the above | 95%+ | Below 90%: pull from campaigns |
 | Replies received | Pool replies | Near the reply-rate setting | Near 0: IMAP connection broken |
 
-Warmup inbox rates read high because the pool is friendly. Treat them as a floor check, not as your real placement. Real placement comes from seed tests.
+Warmup inbox rates read high because the pool mailboxes rescue and reply to your mail. Use them as a floor check only. Measure real placement with seed tests.
 
 ## Seed placement tests
 
@@ -150,7 +150,7 @@ Rules for your own seeds:
 
 1. Seed inboxes never reply, never mark as "not spam", never open. Any interaction teaches the filter and skews the result.
 2. Send seed tests through a separate one-lead campaign per test, so seed mail never mixes with real prospects.
-3. Use the live copy, not a test sentence. Copy affects placement.
+3. Use the live copy. Copy affects placement, so a test sentence gives a different result.
 4. Cover both Google and Microsoft. Seeds on one provider only tell you nothing about the other. One operator ran Google seeds only and had to note that Outlook and Yahoo placement were untested.
 5. Record each result: date, sending domain, mailbox, seed provider, folder.
 

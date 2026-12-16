@@ -1,6 +1,6 @@
 # C2. Claude Code skills
 
-A skill is a folder with a `SKILL.md` file that teaches Claude Code a repeatable procedure. When a task matches the skill's description, Claude Code loads the file and follows the steps, instead of improvising. Skills turn this playbook into something an agent can run the same way every time.
+A skill is a folder with a `SKILL.md` file that teaches Claude Code a repeatable procedure. When a task matches the skill's description, Claude Code loads the file and follows the steps.
 
 This repo ships five skills in `skills/`. They are templates: read them, change the numbers and names to your team's, then install them.
 
@@ -84,7 +84,7 @@ description: Daily and weekly sending-domain checks (auth records, DKIM key,
 | Part | What to put in it |
 |---|---|
 | `name` | Lower case, hyphens, same as the folder name |
-| `description` | What the skill does and the phrases that should trigger it. Claude Code reads this to decide when to load the skill, so include the words people actually say |
+| `description` | What the skill does and the phrases that should trigger it. Claude Code reads this to decide when to load the skill, so include the words people say |
 | When to Use | The situations, in a short list |
 | Quick Reference | The numbers, paths, commands and thresholds on one screen |
 | Procedure | Numbered steps with exact commands and the output to expect |
@@ -104,11 +104,11 @@ Change these before first use:
 | Alert channel | all | Your Telegram chat or Slack channel |
 | Who approves | all | Name the role ("the sales lead"), not a person's private contact |
 
-Rules for good skills:
+Rules for writing skills:
 
 1. Write commands that run as written. Test each one.
 2. Put real outputs in the Procedure ("expected: `DKIM ok`"), so a smaller model can tell success from failure.
-3. Add a pitfall each time a run goes wrong. That is how the skill improves.
+3. Add a pitfall each time a run goes wrong.
 4. Keep secrets out. Skills name env vars (`$SMARTLEAD_API_KEY`), never values.
 5. Keep approvals explicit: every step that sends or spends says "stop and ask".
 6. Keep each skill on one job. Link to the other skills rather than copying their steps.

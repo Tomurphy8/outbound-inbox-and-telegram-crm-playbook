@@ -1,7 +1,5 @@
 # A7. Cold email copy checklist
 
-Good infrastructure gets the email into the inbox. The copy decides whether anyone answers. This doc gives a 10-point checklist, five script types, house rules, the step-1 deliverability rules, and how to judge versions.
-
 Credit: the 10 points are adapted from a public practitioner course by @coldemailchris (Oct 2026). Figures quoted from that course and related public posts are self-reported by their authors.
 
 ## The 10 points
@@ -60,7 +58,7 @@ Mailbox providers notice the same text, subject and layout landing in thousands 
 | A subject of 2+ words has a spin block | Warn |
 | Versions in one campaign differ in layout (paragraph count, PS or no PS) | Warn |
 
-Steps 2 and 3 can carry one link (a booking page or a resource on your main domain) if it earns its place.
+Steps 2 and 3 can carry one link (a booking page or a resource on your main domain) if the reader needs it.
 
 ## Scoring procedure
 
@@ -87,7 +85,7 @@ Steps 2 and 3 can carry one link (a booking page or a resource on your main doma
 3. Compare on people per positive reply (lower is better) and meetings held, not on opens. Under 500 people per positive reply is good.
 4. Compare versions within one mail-host group (Google-hosted leads vs Microsoft-hosted), since placement differs between them ([A3](a3-inboxes.md)).
 5. Replace the loser with a new version that tests one idea (a different offer, a different proof line). Keep the winner.
-6. When a winner's reply rate drops over weeks, write a new version in the same framework with fresh wording. Copy wears out.
+6. When a winner's reply rate drops over several weeks, write a new version in the same framework with new wording.
 
 ## Example emails (payments company context)
 

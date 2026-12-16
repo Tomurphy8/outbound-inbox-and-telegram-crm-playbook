@@ -1,6 +1,6 @@
 # C3. Pricing
 
-This section lists what the stack costs, with the date each price was read. Prices change often. Check each vendor page before you buy.
+Each price below carries the date it was read. Prices change often. Check each vendor page before you buy.
 
 All prices are in US dollars, before tax.
 
@@ -35,7 +35,7 @@ Smartlead (read 16 Dec 2026, monthly billing; check the vendor page). Unlimited 
 
 Instantly (read 16 Dec 2026; check the vendor page): Outreach Growth $47 a month with unlimited email accounts and warmup, 1,000 uploaded contacts and 5,000 emails a month. Higher tiers: check the page.
 
-Watch the contact limit. On Base, 2,000 stored contacts fill up in about 6 weeks at 1,500 new contacts a month. Then you either move to Pro, or export finished leads to your own archive and delete them from the sequencer. Export first, always: deletion in the sequencer is permanent.
+Watch the contact limit. On Base, 2,000 stored contacts fill up in about 6 weeks at 1,500 new contacts a month. Then you either move to Pro, or export finished leads to your own archive and delete them from the sequencer. Export before you delete, because deletion in the sequencer is permanent.
 
 ### Verification and testing
 
@@ -54,8 +54,6 @@ Public pricing at trychainrm.com (read 16 Dec 2026; check the vendor page):
 | Free | $0 | 30 contacts, 30 companies, 2 active campaigns, 5 pipeline deals, 5 tags, 20 bulk messages a day |
 | Pro | $29 a month | Unlimited contacts, companies, campaigns, deals and tags; multi-step sequences with follow-ups and scheduling; AI Task Manager; activity history; CSV export. 7-day free trial, no card |
 | Desk | $99 a month | Everything in Pro, plus multiple sending accounts with health tracking (one account per real team member), the agent API workspace with the approval gate, priority support |
-
-ChainBD is built by the author of this playbook.
 
 ### Free tools
 
@@ -78,7 +76,7 @@ Assumptions:
 - Verification for every new contact at $0.0039.
 - Domains are paid a year ahead; monthly figures spread that cost over 12 months.
 
-Two routes: **Workspace** (your own Google Workspace tenant, flexible plan) and **Reseller** (Google-based mailboxes at $3.50).
+The tables compare two routes. Workspace means your own Google Workspace tenant on the flexible plan. Reseller means Google-based mailboxes at $3.50.
 
 ### 10-inbox fleet (4 domains)
 

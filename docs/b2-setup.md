@@ -1,6 +1,6 @@
 # B2. ChainBD setup
 
-This section takes you from no account to a first working API call. Plan about 30 minutes. You need your phone (for the Telegram login code) and a desktop browser.
+Setup takes about 30 minutes, from a new account to a first API call. You need your phone (for the Telegram login code) and a desktop browser.
 
 ## 1. Create the account
 
@@ -23,7 +23,7 @@ Telegram lets each user register an "application" that can log in to that user's
    - **API ID**: a number.
    - **API hash**: a 32-character string.
 
-What these values are: together they identify an application that acts for your Telegram account. Anyone who has them, plus a login code, can build a client for your account.
+Together, the API ID and API hash identify an application that acts for your Telegram account. Anyone who has them, plus a login code, can build a client for your account.
 
 Treat both values as secrets:
 
@@ -73,7 +73,7 @@ Use auto-link to match companies to chats by name. ChainBD ignores generic words
 
 ## 5. Pipeline stages
 
-Create stages that match how your deals really move. For a B2B payments or fintech sale:
+Create stages that match how your deals move. For a B2B payments or fintech sale:
 
 | Order | Stage | Exit rule |
 |---|---|---|
@@ -90,7 +90,7 @@ Keep stage names stable. Reports and the API refer to stages by ID, but people r
 
 ## 6. Tag scheme
 
-Use `key:value` tags in lower case. A small, fixed set beats many free-form tags.
+Use `key:value` tags in lower case. Keep a small, fixed set of tags.
 
 | Tag | Example | Use |
 |---|---|---|
@@ -177,7 +177,7 @@ ChainBD paces Telegram sends with these product defaults:
 | Same dialog | 1 message per 30 seconds |
 | API key writes | 60 a minute |
 
-These are ceilings. Set your own lower daily cap in Settings. A good start for new conversations is 10 to 20 a day per person, all human-written (see [B5](b5-telegram-outreach-rules.md)). Replies to people who wrote to you do not need a cap beyond normal conversation.
+These are ceilings. Set your own lower daily cap in Settings. Start with 10 to 20 new conversations a day per person, all human-written (see [B5](b5-telegram-outreach-rules.md)). Replies to people who wrote to you do not need a cap beyond normal conversation.
 
 ## 10. First test call
 

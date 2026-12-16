@@ -1,15 +1,15 @@
 # Outbound inbox and Telegram CRM playbook
 
-A setup guide for two outbound channels that work together:
+A setup guide for two outbound channels:
 
-1. **Cold email infrastructure.** Lookalike sending domains, mailboxes, DNS authentication (SPF, DKIM, DMARC),
-   warmup, a sequencer, deliverability monitoring, reply handling and attribution.
-2. **Telegram outreach and CRM through ChainRM (now ChainBD).** Your Telegram chats, folders and contacts become a
-   CRM with tags, companies, a pipeline, campaigns and an API, so a reply on email can continue on Telegram with the
-   history in one place.
+1. Cold email: lookalike sending domains, mailboxes, DNS authentication (SPF, DKIM, DMARC), warmup, a sequencer,
+   deliverability monitoring, reply handling and attribution.
+2. Telegram outreach and CRM through ChainRM (now ChainBD). ChainBD stores your Telegram chats, folders and contacts
+   as CRM records with tags, companies, a pipeline, campaigns and an API. A reply on email can then continue on
+   Telegram with the history in one place.
 
-The guide includes reference scripts, a cron schedule, Claude Code skills and a day-one runbook. A person with admin
-access to a DNS provider, a Google Workspace or Microsoft 365 tenant and a sequencer account can follow it cold.
+The guide includes reference scripts, a cron schedule, Claude Code skills and a day-one runbook. You need admin
+access to a DNS provider, a Google Workspace or Microsoft 365 tenant, and a sequencer account.
 
 Disclosure: ChainBD is built by the author of this playbook. Part A works with any CRM.
 
@@ -19,8 +19,8 @@ Disclosure: ChainBD is built by the author of this playbook. Part A works with a
 - Teams whose buyers answer email, and whose deals then move to calls and Telegram.
 - Operators who set up and run the sending infrastructure for a sales team.
 
-It assumes you email named business contacts about a relevant offer, verify every address, and stop when asked.
-It does not cover bulk consumer email, bought lists, or ways around spam filters or Telegram limits.
+The guide covers email to named business contacts about a relevant offer, with every address verified and every
+opt-out applied. Bulk consumer email, bought lists, and ways around spam filters or Telegram limits are out of scope.
 
 ## How the parts connect
 
@@ -47,10 +47,10 @@ flowchart LR
   P --> T
 ```
 
-## What results to expect
+## Planning figures
 
-These ranges help you plan. Your list, offer and market decide the real numbers. Figures marked "one operator's
-measured result" come from one B2B outbound program in 2025 and 2026; they are not benchmarks.
+Use these ranges to plan. Your own list, offer and market set the real numbers. Figures marked "one operator's
+measured result" come from one B2B outbound program in 2025 and 2026. They are not benchmarks.
 
 | Measure | Plan for | Source |
 |---|---|---|
@@ -60,12 +60,12 @@ measured result" come from one B2B outbound program in 2025 and 2026; they are n
 | Gmail primary-inbox placement on seed tests | 70% to 90% | one operator's measured result: 72% to 74% over 86 seed mails per version (Nov to Dec 2026) |
 | Human reply rate, cold email | 0.3% to 1.5% of people reached | one operator's measured result on 7,670 leads: 1.29% Google-hosted, 0.33% Microsoft 365-hosted, 0 of 139 behind security gateways (Nov 2026) |
 | Out-of-office plus human replies | about 7 per 1,000 first emails | one operator's measured result, fleet level, 14 days (Dec 2026) |
-| Telegram response, warm and relevant contacts | far higher than cold email | one operator's measured result: about 30% on a defined B2B list where the sender was known in the niche |
+| Telegram response, warm and relevant contacts | no range; depends on the relationship | one operator's measured result: about 30% on a defined B2B list where the sender was known in the niche (2025 to 2026) |
 | Cost per 1,000 cold sends | $19 to $33 | [C3](docs/c3-pricing.md), prices read Nov to Dec 2026 |
 
-Two patterns from the same program shaped this playbook: all 16 `.info` sending domains landed on the SURBL
-blocklist while 1 of 9 `.com` domains did (Nov 2026), and replies from Microsoft 365-hosted companies ran at about a
-quarter of the rate from Google-hosted ones.
+The same program found two patterns. All 16 of its `.info` sending domains landed on the SURBL blocklist, against 1
+of 9 `.com` domains (Nov 2026). Replies from Microsoft 365-hosted companies ran at about a quarter of the rate from
+Google-hosted ones (Nov 2026).
 
 ## Doc map
 
@@ -124,14 +124,14 @@ quarter of the rate from Google-hosted ones.
    ```
 4. Install the skills if you use Claude Code: `mkdir -p ~/.claude/skills && cp -R skills/* ~/.claude/skills/`.
 
-## Safety defaults in this repo
+## Script and approval defaults
 
 - Every script prints its plan and changes nothing until you add `--apply` (or `--send` and a typed confirmation
   for a Telegram message).
 - Secrets live in `~/.config/outbound-playbook/env` with mode 600. `.gitignore` blocks `.env`, CSV files,
   credential files, sessions, `state/` and `logs/`.
 - Agents queue Telegram messages; a person approves each one in ChainBD. API keys cannot approve.
-- Purchases (domains, seats, plans) are made by a person after an itemised cost table.
+- A person makes every purchase (domains, seats, plans) after reading an itemised cost table.
 
 ## License
 

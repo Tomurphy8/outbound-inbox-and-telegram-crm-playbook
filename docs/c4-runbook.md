@@ -1,6 +1,6 @@
 # C4. Runbook
 
-This is the checklist version of the whole playbook. Follow it in order. Each step links to the doc that explains it.
+Follow these steps in order. Each step links to the doc with the detail.
 
 Roles used below:
 
@@ -121,7 +121,7 @@ Warmup day 1 starts after the 7-day domain age wait. Settings: start 5 a day, ra
 | 15 to 20 | Hold at 30 a day | Seed test every 2 to 3 days; health check daily; no cold sends on new domains yet |
 | 21 | Hold | Gate check 2: 21 days, 0 warmup spam, seed placement 85%+ (aim 90%) for 7 days, all health checks clean |
 
-Inboxes that pass gate 1 but not gate 2 may take a small cold load (5 a day). Inboxes that fail gate 1 stay in warmup and get investigated.
+Inboxes that pass gate 1 but not gate 2 may take a small cold load (5 a day). Inboxes that fail gate 1 stay in warmup, and the operator finds the cause.
 
 ### Cold ramp after the gate
 
@@ -165,7 +165,7 @@ Every Monday, about 30 minutes. An agent can run the checks with the deliverabil
 | DKIM watch alerts "changed" | Key rotated in Admin, or DNS edited by someone | Compare the new `p=` value with Admin console | If you rotated it, accept the new baseline; if not, find who changed DNS |
 | SPF `permerror` | More than 10 DNS lookups, or two SPF records | `dig +short TXT getacme.com \| grep spf1` (one record only); count `include:` lookups | Merge into one record; remove includes for services that do not send for this domain |
 | DMARC fails while SPF and DKIM pass | Alignment: the DKIM `d=` or the envelope domain differs from the From domain | Read message headers (Authentication-Results) in a test email | Sign with the sending domain's own DKIM key; send through the domain's own mailbox, not a shared relay |
-| Bounces over 2% | Old or unverified list; catch-all domains; typos in import | Bounce reasons in the sequencer | Pause, re-verify with a verifier, drop invalid and unknown, keep catch-all only on proven patterns |
+| Bounces over 2% | Old or unverified list; catch-all domains; typos in import | Bounce reasons in the sequencer | Pause, re-verify with a verifier, drop invalid and unknown, keep catch-all only where the address pattern delivered before |
 | Seed tests land in spam | Domain or inbox too new, links or tracking in copy, poor engagement history | Seed results per inbox and per domain | Extend warmup; remove links and tracking from step 1; lower the cap; check copy for spam words |
 | Spamhaus DBL listing | Spam reports or trap hits tied to the domain | `dig +short getacme.com.dbl.spamhaus.org` from your own resolver | Stop all sending from the domain today; swap in a spare; review the list source; request delisting only after the cause is fixed |
 | SURBL listing | Domain seen in reported mail | `dig +short getacme.com.multi.surbl.org` from your own resolver | Rest the domain at 2 a day, follow-ups only; publish an email policy page; request removal with it |

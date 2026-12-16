@@ -1,6 +1,6 @@
 # B3. ChainBD API reference
 
-This section covers the public endpoints a GTM stack needs. Every example uses placeholder data. Run read calls freely. Run write calls only after you read [B5](b5-telegram-outreach-rules.md).
+Every example below uses placeholder data. Run read calls freely. Run write calls only after you read [B5](b5-telegram-outreach-rules.md).
 
 ## Basics
 
@@ -325,7 +325,7 @@ curl -s -X POST "$API/pipeline/opportunities" \
 
 ## Agent-safe path: the outreach queue
 
-Agents should not send. They queue drafts, and a person approves each one in the app.
+Agents queue drafts. A person approves each draft in the app before it sends.
 
 ### POST /outreach/queue
 Scope: write. Channels: `telegram` or `email` (email needs a `subject`). `vars` fill `{{name}}` style fields; a missing var rejects the item. A built-in copy check rejects some patterns (for example em-dashes). `preSendCheck: "no_reply_since"` holds the item if the person has replied since it was queued.

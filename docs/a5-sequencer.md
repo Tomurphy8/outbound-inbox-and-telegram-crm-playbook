@@ -2,14 +2,14 @@
 
 The sequencer holds your mailboxes, your leads and your copy, and sends each lead its steps on schedule from a rotating set of mailboxes. It also runs warmup and collects replies in one master inbox.
 
-This playbook uses Smartlead as the reference sequencer. Instantly works the same way; see the end of this doc.
+This playbook uses Smartlead as the reference sequencer. Instantly works the same way; see the last section.
 
 ## Why Smartlead
 
 | Feature | Detail |
 |---|---|
 | Unlimited mailboxes and warmup on every plan | You pay for contacts and sends, not seats |
-| API for everything | Add mailboxes, set warmup, create campaigns, load leads, read stats, receive reply webhooks |
+| API | Add mailboxes, set warmup, create campaigns, load leads, read stats, receive reply webhooks |
 | Master inbox | All replies from all mailboxes in one view |
 | Plans | Base $39 a month (2,000 contacts, 6,000 sends), Pro $94 (30,000 contacts, 90,000 sends), Smart $174 (unlimited contacts, 150,000 sends), Prime $379 (500,000 sends); annual billing Base $32, Pro $78 (read 16 Dec 2026; check the vendor page) |
 
@@ -99,7 +99,7 @@ Create each campaign in a paused or draft state and set every item before you at
 | A/B versions | 2 versions of step 1 to start; add more only with enough volume (about 1,000 people per version) |
 | Footer | Opt-out line and postal address (below) |
 
-Why tracking stays off: open tracking adds an invisible image and click tracking rewrites links through a tracking domain. Both add HTML and outside domains to a message that should look like a plain note from one person. Apple Mail Privacy Protection also inflates open rates, so the number misleads. Replies and meetings are the metrics that matter.
+Why tracking stays off: open tracking adds an invisible image and click tracking rewrites links through a tracking domain. Both add HTML and outside domains to a message that should look like a plain note from one person. Apple Mail Privacy Protection also inflates open rates, so the number misleads. Measure replies and meetings instead.
 
 ## Daily caps and capacity
 
@@ -139,17 +139,17 @@ Rules:
 5. Keep the first option of each block as the "plain" version, so you can read the email straight through.
 6. Vary layout (a PS in one version, two short paragraphs in another) across versions, not inside a block.
 
-Spintax does not fix a weak list or weak copy. Providers judge engagement and complaints; a relevant offer to the right person matters far more than variation.
+Spintax does not fix a weak list or weak copy. Providers judge engagement and complaints, and those come from the list and the offer.
 
 ## Plain text and stop on reply
 
 - Step 1: plain text, under 65 words, no link, no image, no attachment. See [A7](a7-copy-checklist.md).
-- Steps 2 and 3: plain text, same thread. A link to a booking page or a resource is fine in step 2 or 3 if it earns its place; use your main domain or a known booking domain, never the sending domain.
+- Steps 2 and 3: plain text, same thread. A link to a booking page or a resource is fine in step 2 or 3 if the reader needs it; use your main domain or a known booking domain, never the sending domain.
 - Stop on reply: on. A person who answered must never get the next automated step.
 
 ## Opt-out, unsubscribe and the law
 
-Every email offers a way out, and you honour it at once, everywhere.
+Give every reader a way to opt out. Apply each opt-out at once, in every tool.
 
 1. Put an opt-out line in every step: `Reply "no" and I won't follow up.`
 2. When someone opts out, block the address (and the whole domain, if they ask for the company) in the sequencer's global block list, in every campaign, and in your CRM.
@@ -166,7 +166,7 @@ Run this for every campaign, every time. A person signs off before the campaign 
 
 1. Copy scored 8 of 10 or better on the checklist ([A7](a7-copy-checklist.md)) and reviewed by a second person or a reviewer agent.
 2. Every variable has a 100% fill rate in the lead file, or the sentence reads correctly without it.
-3. Leads verified within the last 14 days; only "ok" results (and catch-all on a proven pattern).
+3. Leads verified within the last 14 days; only "ok" results (and catch-all only where the address pattern delivered before).
 4. Leads deduplicated against every other campaign, the CRM, current customers and the global block list.
 5. Opt-out line and postal address in every step and every version.
 6. Mailboxes attached have all passed the gate; caps set to the ramp week.
@@ -178,7 +178,7 @@ Run this for every campaign, every time. A person signs off before the campaign 
 
 Instantly offers the same core: unlimited mailboxes and warmup, campaigns with A/B versions, a unified inbox, an API and webhooks. Outreach Growth costs $47 a month for unlimited email accounts and warmup, 1,000 uploaded contacts and 5,000 emails a month (read 16 Dec 2026; check the vendor page for higher tiers).
 
-Differences that matter in practice:
+Main differences:
 
 | | Smartlead | Instantly |
 |---|---|---|

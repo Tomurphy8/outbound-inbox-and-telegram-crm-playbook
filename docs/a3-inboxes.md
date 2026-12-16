@@ -1,7 +1,5 @@
 # A3. Inboxes
 
-This doc covers where the mailboxes come from, who they belong to, how to create them in bulk, and how to connect them to a sequencer without handing out login passwords.
-
 ## Three ways to get mailboxes
 
 | | Google Workspace (your own org) | Microsoft 365 (your own tenant) | Reseller (provider-managed) |
@@ -15,7 +13,7 @@ This doc covers where the mailboxes come from, who they belong to, how to create
 | Placement into Outlook-hosted inboxes | Good | Strongest | Depends |
 | Exit | Export or delete users any time | Same | Tied to the reseller's terms |
 
-One operator's measured result (Nov 2026, 7,670 contacted leads, sent from Google Workspace mailboxes): human reply rate was 1.29% at companies whose mail is hosted on Google, 0.33% at companies on Microsoft 365, and 0 of 139 at companies behind a security gateway (Mimecast, Proofpoint and similar). Part of that gap is placement and part is audience. Two practical uses:
+One operator's measured result (Nov 2026, 7,670 contacted leads, sent from Google Workspace mailboxes): human reply rate was 1.29% at companies whose mail is hosted on Google, 0.33% at companies on Microsoft 365, and 0 of 139 at companies behind a security gateway (Mimecast, Proofpoint and similar). Part of that gap is placement and part is audience. Use the split in two ways:
 
 1. Tag each lead with its mail host before upload (an MX lookup tells you: `dig +short MX example.org`).
 2. Send Google-hosted leads first while new inboxes ramp, and judge copy within one host group at a time.
@@ -133,7 +131,7 @@ Rules:
 
 ## Cost math
 
-From the canonical fleet math (prices read Nov to Dec 2026; check each vendor page):
+Fleet costs (prices read Nov to Dec 2026; check each vendor page):
 
 | Item | 10 inboxes, 4 domains | 30 inboxes, 12 domains (10 live + 2 spare) |
 |---|---|---|
