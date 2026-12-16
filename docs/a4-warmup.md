@@ -1,38 +1,46 @@
 # A4. Warmup
 
-A new mailbox on a new domain has no sending history. If it sends 40 cold emails on day one, filters treat that volume from an unknown sender as spam. Warmup builds a short, positive history first.
+Cold email from new inboxes stays out of the spam folder, because each inbox builds a sending history first.
+
+Warm up each inbox for 14 to 21 days, pass the gate, then raise cold volume from 5 to 20 a day over 4 weeks.
+
+In this doc:
+
+- [Settings](#settings)
+- [Day-by-day ramp (days 1 to 21)](#day-by-day-ramp-days-1-to-21)
+- [The gate](#the-gate)
+- [Cold ramp after the gate](#cold-ramp-after-the-gate)
+- [Seed placement tests](#seed-placement-tests)
 
 ## What warmup does
 
-Warmup services (built into Smartlead and Instantly, or standalone tools) run a pool of real mailboxes that email each other. When your mailbox joins the pool:
+A new inbox on a new domain has no history. If it sends 40 cold emails on day one, filters treat it as spam.
 
-1. It sends a small number of normal-looking emails to other pool mailboxes each day, rising slowly.
-2. Pool mailboxes open those emails, move them out of spam if they land there, mark some as important, and reply to a share of them.
-3. Your mailbox receives and replies to pool emails too.
+Warmup services (in Smartlead and Instantly, or standalone) run a pool of real inboxes that email each other. Your inbox sends a few emails to the pool each day, and the number rises slowly.
 
-Mailbox providers see a sender with steady volume, replies and rescues from spam. Reputation for the mailbox and its domain rises.
+Pool inboxes open them, move them out of spam, mark some as important and reply to a share. Email providers see steady volume and replies, so the reputation of the inbox and its domain rises.
 
-## What warmup does not do
+## What warmup does not fix
 
-- It does not fix a bad list. Bounces, spam complaints and spam-trap hits from real cold sends outweigh warmup signals fast.
-- It does not fix broken authentication. Check [A2](a2-dns-auth.md) first; warming a mailbox with failing DKIM wastes three weeks.
-- It does not guarantee placement with real recipients. Warmup pools are mostly Google and Microsoft mailboxes that behave well; your buyers' filters (especially security gateways) behave differently. Measure with seed tests (below).
-- It does not let you skip the volume caps. A warmed mailbox still sends at most 20 to 25 cold emails a day.
+- A bad list. Bounces, spam complaints and spam-trap hits quickly outweigh warmup.
+- Broken authentication. Check [A2](a2-dns-auth.md) first, or warmup with failing DKIM wastes three weeks.
+- Placement with real buyers. Their filters (especially security gateways) differ from the pool. Measure with seed tests.
+- The daily cap. A warmed inbox still sends at most 20 to 25 cold emails a day.
 
 ## Settings
 
-Reference settings for Smartlead's built-in warmup (Instantly has the same controls under different names):
+Smartlead warmup settings (Instantly uses other names for the same controls):
 
 | Setting | Value | Notes |
 |---|---|---|
 | Start volume | 5 a day | Day 1 |
-| Daily ramp-up | +2 a day | +3 is fine for mailboxes on domains older than 30 days |
+| Daily ramp-up | +2 a day | +3 is fine for inboxes on domains older than 30 days |
 | Plateau (total warmup per day) | 30 a day | Range 20 to 35 |
 | Reply rate | 35% | Share of warmup emails that get a reply |
-| Keep warmup on during campaigns | Yes, at 10 to 20 a day | Never turn it off on a live mailbox |
-| Custom warmup identifier tag | On, if offered | Lets the pool filter its own mail; leave the default |
+| Keep warmup on during campaigns | Yes, at 10 to 20 a day | Never off on a live inbox |
+| Custom warmup identifier tag | On, if offered | Leave the default |
 
-Set these per mailbox through the sequencer's UI or API. The reference script does it from the command line:
+Set these per inbox in the UI, the API or the reference script:
 
 ```bash
 # Dry run: prints the request, sends nothing
@@ -46,11 +54,11 @@ python3 reference/connect_smartlead.py warmup --email jordan@getacme.com \
 
 ## Day-by-day ramp (days 1 to 21)
 
-Day 0 is the day the mailbox exists and is connected. The domain should already be 7+ days old with DNS set (see [A1](a1-domains.md)).
+Day 0 is the day you connect the inbox. The domain must already be 7+ days old with DNS set (see [A1](a1-domains.md)). The warmup service follows this ramp by itself.
 
 | Day | Warmup emails sent | Cold emails | Check |
 |---|---|---|---|
-| 1 | 5 | 0 | Mailbox connected, warmup status "active" |
+| 1 | 5 | 0 | Inbox connected, warmup status "active" |
 | 2 | 7 | 0 | |
 | 3 | 9 | 0 | Test header shows SPF, DKIM, DMARC pass |
 | 4 | 11 | 0 | |
@@ -72,11 +80,9 @@ Day 0 is the day the mailbox exists and is connected. The domain should already 
 | 20 | 30 | 0 | |
 | 21 | 30 | 0 | Gate check (below) |
 
-Sending these by hand is not needed. The warmup service follows the ramp once you set start, ramp-up and plateau.
-
 ## The gate
 
-A mailbox may start cold sending only when all of these hold:
+An inbox starts cold sends only when it passes every check:
 
 | Check | Pass |
 |---|---|
@@ -86,75 +92,67 @@ A mailbox may start cold sending only when all of these hold:
 | Authentication | `health_check.sh` exits 0 for the domain |
 | Blocklists | Domain clean on Spamhaus DBL and SURBL |
 
-A mailbox that fails any check stays in warmup for another week, then you check again. A mailbox still failing after 5 weeks is on a domain with a problem: check the domain, not the mailbox (see [A6](a6-deliverability-monitoring.md)).
+An inbox that fails stays in warmup for another week, then gets a new check. After 5 weeks of failures, check the domain (see [A6](a6-deliverability-monitoring.md)).
 
 ## Cold ramp after the gate
 
-Warmup continues at 10 to 20 a day while cold volume rises:
+Raise cold volume over 4 weeks. Warmup continues at 10 to 20 a day:
 
-| Week after the gate | Cold emails a day per mailbox | Warmup a day | Total a day |
+| Week after the gate | Cold emails a day per inbox | Warmup a day | Total a day |
 |---|---|---|---|
 | Week 1 | 5 | 20 | 25 |
 | Week 2 | 10 | 20 | 30 |
 | Week 3 | 15 | 15 | 30 |
 | Week 4 onward | 20 (cap) | 10 to 20 | 30 to 40 |
 
-Hard limits:
+- Daily cap: 20 to 25 cold emails per inbox. This playbook uses 20.
+- Absolute ceiling: 50 emails a day per inbox, cold plus warmup plus follow-ups.
 
-- Cold cap: 20 to 25 a day per mailbox. This playbook uses 20.
-- Absolute ceiling: 50 emails a day per mailbox, cold plus warmup plus follow-ups.
-
-To add capacity, add mailboxes and domains. Do not raise the per-mailbox cap.
+To add capacity, add inboxes and domains. Do not raise the daily cap.
 
 ## Keep warmup on during campaigns
 
-During campaigns, turn warmup down to 10 to 20 a day. Do not turn it off. Live cold traffic produces a low reply rate (a few percent at best). Warmup keeps a steady flow of opens, replies and spam rescues that balances it. Mailboxes that drop warmup when campaigns start often lose placement within weeks.
+Keep warmup at 10 to 20 a day during campaigns. Cold traffic gets a few percent of replies at best, and warmup balances it with opens, replies and spam rescues. Inboxes that stop warmup often lose placement within weeks.
 
 ## When to pause warmup
 
-Pause warmup for a mailbox only when:
+Pause warmup only in these cases:
 
-1. Authentication is broken (DKIM missing or failing). Fix DNS, confirm with a header test, then resume.
+1. DKIM is missing or failing. Fix DNS, confirm with a header test, then start warmup again.
 2. The domain is on Spamhaus DBL. Stop all mail from the domain while you investigate.
-3. The mailbox is suspended or locked by Google or Microsoft. Resolve the account issue first.
-4. You retire the mailbox.
+3. Google or Microsoft suspends or locks the inbox. Solve the account problem first.
+4. You retire the inbox.
 
-For a SURBL listing or low placement, keep warmup running and rest cold volume instead (see [A6](a6-deliverability-monitoring.md)). A useful setting for a resting domain is cold 0 to 2 a day and warmup about 25 a day.
+For a SURBL listing or low placement, rest the domain: cold 0 to 2 a day, warmup about 25 a day (see [A6](a6-deliverability-monitoring.md)).
 
 ## Read warmup stats
 
-Smartlead shows per mailbox (and returns through `GET /email-accounts/{id}/warmup-stats`):
+Smartlead shows these per inbox, and the API returns them through `GET /email-accounts/{id}/warmup-stats`.
 
 | Stat | What it means | Good | Act when |
 |---|---|---|---|
-| Sent | Warmup emails sent in the period | Follows the ramp | Flat at 0: warmup not running, or SMTP failing |
-| Landed in inbox | Pool mailboxes that saw it in the inbox | Near 100% | Below 90% for 3+ days |
-| Landed in spam | Pool mailboxes that found it in spam | 0 | Any non-zero count during the gate |
-| Reputation / health score | Vendor's own score from the above | 95%+ | Below 90%: pull from campaigns |
+| Sent | Warmup emails sent | Follows the ramp | Flat at 0: warmup off, or SMTP failing |
+| Landed in inbox | Pool inboxes that saw it in the inbox | Near 100% | Below 90% for 3+ days |
+| Landed in spam | Pool inboxes that found it in spam | 0 | Any count above 0 during the gate |
+| Reputation / health score | Vendor score from the above | 95%+ | Below 90%: pull from campaigns |
 | Replies received | Pool replies | Near the reply-rate setting | Near 0: IMAP connection broken |
 
-Warmup inbox rates read high because the pool mailboxes rescue and reply to your mail. Use them as a floor check only. Measure real placement with seed tests.
+Pool rescues make these rates read high. Use them only as a floor check.
 
 ## Seed placement tests
 
-A seed test sends a real email (your real copy, from your real mailbox) to a set of test inboxes you control or a service controls, then checks where each one landed: primary inbox, a tab (Promotions, Updates), spam, or missing.
-
-Two ways:
+A seed test sends your live copy from a real inbox to test addresses. It records where each email lands: primary inbox, a tab (Promotions, Updates), spam, or missing.
 
 | Method | Setup | Covers |
 |---|---|---|
-| A placement service such as GlockApps | Send to the seed list the service gives you; read the report. Free $0, Essential $59, Growth $99, Enterprise $129 a month (read 16 Dec 2026; check the vendor page) | Gmail, Outlook, Yahoo and others |
-| Your own seed inboxes | 3 to 5 Gmail or Workspace inboxes plus 3 to 5 Outlook or Microsoft 365 inboxes that you own, with no filters or rules | What you set up |
+| A placement service such as GlockApps | Send to its seed list; read the report. Free $0, Essential $59, Growth $99, Enterprise $129 a month (read 16 Dec 2026) | Gmail, Outlook, Yahoo and others |
+| Your own seed addresses | 3 to 5 Gmail or Workspace plus 3 to 5 Outlook or Microsoft 365 addresses with no filters | What you set up |
 
-Rules for your own seeds:
-
-1. Seed inboxes never reply, never mark as "not spam", never open. Any interaction teaches the filter and skews the result.
-2. Send seed tests through a separate one-lead campaign per test, so seed mail never mixes with real prospects.
-3. Use the live copy. Copy affects placement, so a test sentence gives a different result.
-4. Cover both Google and Microsoft. Seeds on one provider only tell you nothing about the other. One operator ran Google seeds only and had to note that Outlook and Yahoo placement were untested.
-5. Record each result: date, sending domain, mailbox, seed provider, folder.
-
-Reading the results:
+1. Never open, reply to or rescue seed mail. Any action teaches the filter.
+2. Send each seed test as a separate one-lead campaign, apart from real prospects.
+3. Use the live copy, because copy changes placement.
+4. Cover both Google and Microsoft. One operator ran Google seeds only and left Outlook and Yahoo untested.
+5. Record the date, sending domain, inbox, seed provider and folder.
 
 | Seed placement (14 days, 5+ seed emails per domain) | Action |
 |---|---|
@@ -163,14 +161,14 @@ Reading the results:
 | Under 80% | Rest the domain (cold 0 to 2 a day) |
 | Under 70% | 7-day rest, then retest |
 
-One operator's measured result: 21 days of daily Gmail seed tests (24 Nov to 14 Dec 2026) placed 62 of 86 (72%) and 64 of 86 (74%) in the primary inbox for two copy versions, one with money terms and one without. The 2-point gap was not significant. Expect real cold mail to place below warmup figures.
+Real cold mail places below warmup figures. One operator's measured result: 21 days of daily Gmail seed tests (24 Nov to 14 Dec 2026). Copy with money terms and copy without placed 62 of 86 (72%) and 64 of 86 (74%) in the primary inbox. The 2-point gap was not significant.
 
 ## Checklist
 
 - [ ] Domain aged 7+ days with DNS before warmup starts
 - [ ] Warmup set: start 5, ramp +2, plateau 30, reply rate 35%
-- [ ] Seed inboxes on both Google and Microsoft
-- [ ] Gate passed: 14 to 21 days, 0 spam, 85%+ seed placement for 7 days, health check clean
+- [ ] Seed addresses on both Google and Microsoft
+- [ ] Gate: 14 to 21 days, 0 spam, 85%+ seed placement for 7 days, health check clean
 - [ ] Cold ramp 5, 10, 15, then 20 a day
 - [ ] Warmup left on at 10 to 20 a day during campaigns
 

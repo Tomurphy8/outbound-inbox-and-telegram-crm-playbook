@@ -1,17 +1,21 @@
 ---
 name: reply-triage
-description: Label every cold email reply, route hot replies to a person within minutes, draft answers for review, apply removal requests everywhere the same day, and sync positive replies into ChainBD with tags and a pipeline stage. Use for "triage replies", "new replies", "who replied", "positive reply", "unsubscribe request", "move this lead to the CRM", "reply inbox".
+description: Label every cold email reply, send hot replies to a person within minutes, apply removal requests the same day, and sync positive replies into ChainBD.
 ---
 
 # Reply triage
 
-Give every reply one label, one owner and one next action. Send hot replies to a person within minutes. Detail:
-`docs/a8-reply-handling-and-attribution.md` and `docs/b4-email-to-telegram-handoff.md`.
+No interested reader waits, and no one who asked to stop gets another email.
+
+Give every reply one label, one owner and one next action, and send hot replies to a person within minutes.
+
+Detail: `docs/a8-reply-handling-and-attribution.md` and `docs/b4-email-to-telegram-handoff.md`.
 
 ## When to Use
 - The reply webhook or the 5-minute poll finds new replies.
 - A person asks "what came in today?"
 - A removal request arrives on any channel.
+- Trigger phrases: "triage replies", "new replies", "who replied", "positive reply", "unsubscribe request", "move this lead to the CRM", "reply inbox".
 
 ## Quick Reference
 | Label | Light | Action | Owner |
@@ -29,32 +33,31 @@ Give every reply one label, one owner and one next action. Send hot replies to a
 | vendor pitch | green | archive | agent |
 | unclear | orange | person reads it | sales lead |
 
-Targets: a red reply reaches a person within 5 minutes of arrival; first human answer within 30 minutes in working hours.
+Targets: a red reply reaches a person within 5 minutes. A person answers within 30 minutes in working hours.
 
 ## Procedure
-1. Fetch new replies (webhook payload or sequencer API). Skip any reply already marked handled (store its ID).
-2. Rules first: removal words ("unsubscribe", "remove me", "stop emailing", "not interested, remove") give
-   "removal request" without a model. Bounce and auto-reply headers give "auto-reply or bounce".
-3. Classify the rest into one label with a one-line summary. When unsure, use "unclear".
-4. Red and orange: send an alert to the team channel with the light, name, company, label, summary and a link to the
-   thread. Draft an answer for red replies but never send it; a person sends.
-5. Removal requests: add the address and domain to the sequencer block list, tag the ChainBD contact
-   `do-not-contact` (create the contact if needed, with a note), and cancel queued Telegram items. Log it.
-6. Positive, question and referral: find or create the ChainBD contact
-   (`chainrm_client.py contacts --search <email>`, then `add-contact ... --apply`), add tags `source:email`,
-   `campaign:<id>`, `segment:<name>`, and create an opportunity at the first stage.
-7. If the person offers Telegram or agrees to move there, record their username as they gave it and hand the
-   thread to the `outreach-campaign` skill.
-8. Write the day's summary: counts per label per campaign, open red items, and removals applied.
+1. Get the new replies (webhook or sequencer API). Skip reply IDs already marked handled.
+2. Apply the rules before the model. Removal words ("unsubscribe", "remove me", "stop emailing", "not interested, remove")
+   give "removal request". Bounce and auto-reply headers give "auto-reply or bounce".
+3. Give each other reply one label and a one-line summary. If unsure, use "unclear".
+4. For red and orange replies, alert the team channel: light, name, company, label, summary, thread link.
+5. Draft an answer for each red reply. Do not send it; a person sends.
+6. For a removal request, add the address and domain to the sequencer block list.
+7. Tag the ChainBD contact `do-not-contact` (create it with a note if needed). Cancel queued Telegram items. Log it.
+8. For positive, question and referral replies, find or create the ChainBD contact
+   (`chainrm_client.py contacts --search <email>`, then `add-contact ... --apply`).
+9. Add the tags `source:email`, `campaign:<id>` and `segment:<name>`. Create an opportunity at the first stage.
+10. If the person agrees to move to Telegram, record their username as given. Pass the thread to `outreach-campaign`.
+11. Write the daily summary: counts per label per campaign, open red items, removals applied.
 
 ## Pitfalls
-- A removal request must never get a sales answer, a sample or a follow-up. Rules run before the model for this reason.
-- Out-of-office replies count as delivery signals, not as interest. Keep them out of reply-rate numbers.
-- Polling and a webhook can both see one reply. Claim each reply ID once so it is handled once.
-- Do not guess a Telegram username from an email address or an X handle.
-- Draft answers must use only facts from approved sources; no invented clients, prices or results.
+- A removal request never gets a sales answer, sample or follow-up. That is why the rules run first.
+- An out-of-office reply shows delivery and no interest. Keep it out of reply-rate numbers.
+- Polling and a webhook can both see one reply. Claim each reply ID once.
+- Never guess a Telegram username from an email address or X handle.
+- Draft answers use only facts from approved sources: no invented clients, prices or results.
 
 ## Verification
-- Every reply of the day has exactly one label and a handled ID.
-- Every removal request appears in the sequencer block list and as a `do-not-contact` tag the same day.
-- Every positive reply has a ChainBD contact with tags and an opportunity; the alert log shows its time to a person.
+- Each reply today has one label and a handled ID.
+- Each removal request is blocked in the sequencer and tagged `do-not-contact` the same day.
+- Every positive reply has a ChainBD contact, tags and an opportunity. The alert log shows its time to a person.

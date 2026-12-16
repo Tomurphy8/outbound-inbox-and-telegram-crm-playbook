@@ -1,10 +1,22 @@
 # B4. Email to Telegram handoff
 
-Many crypto, fintech and payments deals move from email to Telegram after the first reply. Add each person to ChainBD from the sequencer, an event or a group intro, with the right tags and pipeline stage. Move to Telegram only with their permission.
+Each warm lead gets one ChainBD contact with tags and a stage, and moves to Telegram only after a yes.
+
+Add people from email replies, events and group intros, and log every touch.
+
+## In this doc
+
+- [Flow 1: email reply](#flow-1-positive-email-reply)
+- [Dedup rules](#dedup-rules)
+- [Flow 2: event](#flow-2-event-contact)
+- [Flow 3: warm intro](#flow-3-warm-intro-in-a-shared-group)
+- [Log every touch](#log-every-touch)
 
 ## The three entry flows
 
-| Flow | Trigger | First ChainBD stage | Permission to DM comes from |
+Many crypto, fintech and payments deals move from email to Telegram after the first reply.
+
+| Flow | Trigger | First ChainBD stage | Permission to message comes from |
 |---|---|---|---|
 | 1. Email reply | Positive reply in the sequencer | Replied (or Meeting booked) | The prospect shares a handle or agrees to move chat |
 | 2. Event contact | You met in person and they gave you their handle | Replied | The conversation and the handle exchange |
@@ -38,14 +50,14 @@ sequenceDiagram
 
 ### Steps
 
-1. The sequencer stops the sequence on reply. Check that "stop on reply" is on for every campaign ([A5](a5-sequencer.md)).
-2. The reply handler labels the reply ([A8](a8-reply-handling-and-attribution.md)). Only `positive`, `question` and `referral` move on to ChainBD.
-3. The rep answers by email first. The prospect chose email, so the first answer goes there.
-4. The handler creates or updates the ChainBD contact. Use a key with the `contacts` scope.
-5. The handler adds three tags: `source:email`, `campaign:<campaign id>`, `segment:<segment>`.
-6. The handler creates an opportunity at stage "Replied". If the reply already holds a booked time, use "Meeting booked".
-7. In the email answer, the rep offers Telegram as an option: "If Telegram is easier for you, my handle is @jordanlee." Do not move the thread without the prospect's yes.
-8. When the prospect shares a handle or messages first, the rep updates the contact's `username` and sends the first Telegram message. That message names the email thread so the prospect knows who you are.
+1. Turn on "stop on reply" for every campaign ([A5](a5-sequencer.md)).
+2. The reply handler labels the reply ([A8](a8-reply-handling-and-attribution.md)). Only `positive`, `question` and `referral` replies go to ChainBD.
+3. The rep answers by email first.
+4. The handler creates or updates the contact with a `contacts` scope key.
+5. It adds the tags `source:email`, `campaign:<campaign id>`, `segment:<segment>`.
+6. It creates an opportunity at "Replied", or "Meeting booked" if the reply holds a booked time.
+7. The rep offers Telegram in the email: "If Telegram is easier for you, my handle is @jordanlee."
+8. When the prospect shares a handle or messages first, the rep sets the contact `username`. The first Telegram message names the email thread.
 
 ### Reference code
 
@@ -82,48 +94,41 @@ python3 reference/chainrm_client.py add-contact \
 | segment | tag `segment:<name>` | |
 | reply text (first 300 chars) and date | `notes` | Keep it short; the full thread stays in the sequencer |
 
-Leave `telegramId` empty until the person exists in your Telegram dialogs. ChainBD fills the numeric ID when the chat exists.
+Leave `telegramId` empty. ChainBD fills it when the chat exists.
 
 ## Dedup rules
 
-Match in this order. Stop at the first match.
+Match in this order and stop at the first match.
 
 1. Email, exact, lower case.
 2. Telegram username, exact, lower case, without `@`.
 3. Full name plus company domain.
 
-Rules:
-
-- Never assume an X handle equals a Telegram username. People pick different names on each network, and the same name on Telegram can belong to someone else. Ask, or check that the profile links to the person.
-- If two records match at step 3 only, flag both for a human. Do not merge by script.
-- Search before every create, so each person has one contact.
+- Never assume that an X handle is the Telegram username. The same name on Telegram can belong to a different person. Ask, or check that the profile links to the person.
+- If two records match only at step 3, flag both for a person. Do not merge by script.
+- Search before every create.
 
 ## Flow 2: event contact
 
-You met someone at a conference or side event and they gave you their Telegram handle or scanned your QR code.
+A person at a conference or side event gives you their Telegram handle or scans your QR code.
 
-1. Within 24 hours, write down who they are, what you talked about, and one detail only they would know you heard.
+1. Within 24 hours, note who they are, what you talked about and one specific detail.
 2. Create the contact with `source:event` and `event:<name>-<yyyy-mm>`, for example `event:token-summit-2026-11`.
-3. Send the first DM within 48 hours. Name the event and the topic. Write it yourself.
+3. Within 48 hours, send a hand-written first message that names the event and topic. [B5](b5-telegram-outreach-rules.md) has an example.
+4. Create an opportunity at "Replied" only after they answer.
+5. If there is no reply, send one follow-up after 4 to 7 days. Then stop.
 
-Example:
-
-> Hi Sam, Jordan from Acme. Good to meet you at the payments panel on Tuesday. You asked how we settle in local currency for marketplaces. Here is the two-page overview. Happy to walk through it on a call next week if useful.
-
-4. Create an opportunity at "Replied" only after they answer. Before that, the tag is enough.
-5. One follow-up after 4 to 7 days if there is no reply. Then stop.
-
-For a list of event contacts, a ChainBD campaign with one message and one follow-up can save time. Write the first line per person by hand. Contacts who did not give you their handle are not in this flow.
+For a list, use a ChainBD campaign with one message and one follow-up, and a hand-written first line per person. Leave out contacts who did not give you their handle.
 
 ## Flow 3: warm intro in a shared group
 
-A mutual contact writes "Sam, meet Jordan from Acme, you two should talk about payouts" in a group, or creates a new group for the intro.
+A mutual contact writes "Sam, meet Jordan from Acme, you two should talk about payouts" in a group, or in a new group.
 
 1. Thank the introducer in the group within a few hours.
-2. Reply to the person in the group or ask if they prefer a DM. Follow their choice.
-3. Link the group to the company in ChainBD. If the group title follows "Acme <> Partner", the "My Company Name" setting links it for you.
-4. Tag `source:intro` and add the introducer's name in `notes`.
-5. Create the opportunity at "Replied" once the person answers.
+2. Reply in the group, or ask if they prefer a direct message.
+3. Link the group to the company in ChainBD ("My Company Name" does this for "Acme <> Partner" titles).
+4. Tag `source:intro` and put the introducer's name in `notes`.
+5. Create the opportunity at "Replied" when the person answers.
 
 ## Pipeline stages for a B2B payments sale
 
@@ -138,11 +143,11 @@ A mutual contact writes "Sam, meet Jordan from Acme, you two should talk about p
 | Live | Signed and first transaction processed | Go-live date |
 | Closed lost | Reason recorded | Notes |
 
-Move a deal forward only on evidence. "They seemed keen" is not evidence.
+Move a deal only on the evidence in the table.
 
 ## Log every touch
 
-Log every touch, with a campaign tag where one applies:
+Add a campaign tag where one applies.
 
 | Touch | Where it is logged |
 |---|---|
@@ -152,17 +157,15 @@ Log every touch, with a campaign tag where one applies:
 | Event conversation | Contact notes, `event:` tag |
 | Removal request | `do-not-contact` tag the same day, plus the sequencer block list |
 
-Before any send, on any channel, check the live thread for that person. If they replied since your last check, do not send the queued message. The ChainBD queue's `preSendCheck: "no_reply_since"` does this for queued Telegram items.
+Before any send, check the live thread. If the person replied after your last check, do not send the queued message. For Telegram, `preSendCheck: "no_reply_since"` does this check.
 
 ## Handoff checklist
 
-- [ ] Sequencer stops on reply
-- [ ] Reply handler labels replies and alerts a person within minutes
-- [ ] Contact created once, with email as the key
-- [ ] Tags: `source:`, `campaign:`, `segment:` (and `event:` or `owner:` where relevant)
-- [ ] Opportunity created at the right stage
-- [ ] Telegram used only after the prospect agrees or shares a handle
-- [ ] First Telegram message references the earlier conversation
-- [ ] Removal requests tagged `do-not-contact` on both systems the same day
+- [ ] Sequencer stops on reply; a person gets an alert within minutes
+- [ ] One contact per person, with email as the key
+- [ ] Tags `source:`, `campaign:`, `segment:` (plus `event:` or `owner:`)
+- [ ] Opportunity at the right stage
+- [ ] Telegram only after a yes or a shared handle
+- [ ] Removal requests tagged `do-not-contact` in both systems the same day
 
 Next: [B5. Telegram outreach rules](b5-telegram-outreach-rules.md)

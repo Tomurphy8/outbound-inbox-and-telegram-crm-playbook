@@ -1,12 +1,23 @@
 # A1. Sending domains
 
-## Why cold email goes out from lookalike domains
+Your main domain stays out of spam, because cold email goes out from separate sending domains.
 
-Mailbox providers (Gmail, Outlook, Yahoo) score every message partly on the reputation of the domain in the `From` address. Cold email carries more risk than normal mail: some people mark it as spam, some addresses bounce, and a list can hold spam traps. Each of these events lowers the reputation of the sending domain.
+Buy 1 sending domain per 2 to 3 inboxes, point it at your main site, and age it 7 days.
 
-If you send cold email from your main domain (`acme.com`), that risk lands on the domain that also carries your invoices, password resets, customer support and the CEO's mail. A bad week of cold email can push those messages into spam too.
+In this doc:
 
-A lookalike domain (`getacme.com`, `tryacme.com`) separates the risk:
+- [Why you need sending domains](#why-you-need-sending-domains)
+- [How many domains](#how-many-domains)
+- [Buying: step by step](#buying-step-by-step)
+- [Domain age](#domain-age)
+- [What the domain shows in a browser](#what-the-domain-shows-in-a-browser)
+- [Fleet sheet](#fleet-sheet)
+
+## Why you need sending domains
+
+A sending domain looks like yours (`getacme.com`, `tryacme.com`) and sends only cold email. Your main domain (`acme.com`) sends everything else.
+
+Email providers (Gmail, Outlook, Yahoo) score each message partly on the reputation of the `From` domain. Spam reports, bounces and spam traps from cold email lower that reputation. On your main domain, a bad week can push invoices, password resets, support and the CEO's mail into spam.
 
 | Mail type | Domain | Why |
 |---|---|---|
@@ -14,45 +25,41 @@ A lookalike domain (`getacme.com`, `tryacme.com`) separates the risk:
 | Automated cold sequences | `getacme.com`, `tryacme.com`, `acmehq.com`, `meetacme.com` | Reputation can be rebuilt or replaced |
 | Product or transactional mail (receipts, login links) | `acme.com` or a subdomain like `mail.acme.com` | Keep it apart from cold mail |
 
-The lookalike domain carries your brand, redirects to your real site, and the signature names your real company, so the reader always knows who sent the email.
+The sending domain carries your brand and redirects to your real site, and the signature names your real company. The reader knows who sent the email.
 
-Rules that follow from this:
-
-1. Never add the main brand domain to a cold sending fleet.
-2. Never add other domains you depend on (a product domain, a domain held in reserve for a rebrand) to the fleet.
-3. Send 1:1 mail to your most important named accounts by hand from the main domain, or not at all. They do not get automated sequences.
+1. Never add the main domain to the sending fleet.
+2. Never add other domains you depend on, such as a product domain or a domain held for a rebrand.
+3. Email your most important named accounts by hand from the main domain, or not at all. Put them in no automated sequence.
 
 ## Naming patterns
 
-Pick names a reader connects to your brand at a glance. Use a short prefix or suffix.
+Use a short prefix or suffix that a reader connects to your brand at a glance.
 
 | Pattern | Example | Notes |
 |---|---|---|
-| get + brand | `getacme.com` | Most common, reads naturally |
+| get + brand | `getacme.com` | Most common |
 | try + brand | `tryacme.com` | Common for product companies |
 | brand + hq | `acmehq.com` | Reads like a company domain |
 | meet + brand | `meetacme.com` | Fits a meeting-led offer |
 | brand + team | `acmeteam.com` | Use when the above are taken |
 | hello / hi + brand | `helloacme.com` | Use when the above are taken |
 
-Avoid:
+Avoid these names:
 
-- Hyphens and digits (`acme-sales1.com`). They read as throwaway domains.
-- Words that look like spam (`acmedeals.com`, `acmefree.com`).
+- Hyphens and digits (`acme-sales1.com`). They look like throwaway domains.
+- Spam words (`acmedeals.com`, `acmefree.com`).
 - Misspellings of your brand. They look like phishing.
-- Names that copy another company's brand. That is impersonation.
+- Another company's brand. That is impersonation.
 
 ## Which top-level domain
 
-Buy `.com` only.
+Buy `.com` only. Filters and blocklists rate cheap top-level domains such as `.info`, `.xyz`, `.top` and `.click` poorly.
 
-Cheap top-level domains such as `.info`, `.xyz`, `.top` and `.click` carry a poor reputation with filters and blocklists. One operator's measured result (16 Nov 2026): all 16 of its `.info` sending domains landed on the SURBL blocklist, against 1 of its 9 `.com` domains at the same check. The `.info` domains then had to rest at 2 emails a day each while replacements warmed up.
+One operator's measured result (16 Nov 2026): SURBL listed all 16 of its `.info` sending domains and 1 of its 9 `.com` domains. The `.info` domains then rested at 2 emails a day each while replacements warmed up.
 
-If the `.com` names you want are taken, use another prefix before you use another top-level domain. Country domains (`.co.uk`, `.de`) are fine when your market is in that country, but they cost more and some registrars have extra rules.
+If a `.com` name is taken, try another prefix. Country domains (`.co.uk`, `.de`) are fine for a market in that country, but they cost more and some registrars add rules.
 
 ## How many domains
-
-Use these ratios:
 
 | Ratio | Value |
 |---|---|
@@ -60,9 +67,7 @@ Use these ratios:
 | Domains per live inbox | 1 per 2 to 3 inboxes |
 | Spare warmed domains | 1 per 4 live domains |
 
-A spare domain has DNS, inboxes and warmup running, but sends no cold mail. When a live domain gets listed or its placement drops, the spare takes its place the same day.
-
-Worked examples:
+A spare domain has DNS, inboxes and warmup running, but sends no cold mail. When a live domain gets listed or its placement drops, the spare replaces it the same day.
 
 | Fleet | Live domains | Spare domains | Total to buy |
 |---|---|---|---|
@@ -70,44 +75,44 @@ Worked examples:
 | 10 inboxes | 4 | 1 | 5 |
 | 30 inboxes | 10 | 2 to 3 | 12 to 13 |
 
-Keep each domain to 3 inboxes or fewer. Blocklists and reputation scores apply to a whole domain. If one domain holds half the fleet, one listing takes half your capacity.
+Blocklists and reputation scores apply to a whole domain. If one domain holds half the fleet, one listing removes half your capacity.
 
 ## Choosing a registrar
 
-The registrar sells the domain. The DNS host serves its records. Often they are the same company. Check these points before you buy:
+The registrar sells the domain, and the DNS host serves its records. Check these points before you buy:
 
 | Criterion | Why it matters |
 |---|---|
-| DNS API | You set 5 to 8 records per domain. With 10+ domains, an API saves hours and removes typing errors. The reference script `reference/dns_records.sh` calls a DNS API. |
+| DNS API | You set 5 to 8 records per domain. With 10+ domains, an API saves hours and typing errors. `reference/dns_records.sh` calls a DNS API. |
 | Free WHOIS privacy | Keeps the owner's home address and phone out of public WHOIS. |
-| Flat renewal price | Some registrars sell year one cheap and charge 3x to renew. Check the renewal price, not the first-year price. |
-| Spend limits on API keys | A registrar that caps what an API key can spend (for example $100 a month by default) stops a script bug from buying 50 domains. |
-| Separate API keys per use | Use one key for DNS edits and keep purchases in the web cart where a person clicks "buy". |
-| No forced add-ons | Turn down email hosting, site builders and "protection" bundles. |
+| Flat renewal price | Some registrars charge 3x to renew. Check the renewal price. |
+| Spend limits on API keys | A cap (for example $100 a month by default) stops a script bug from buying 50 domains. |
+| Separate API keys per use | One key for DNS edits. A person clicks "buy" in the web cart. |
+| No forced add-ons | Refuse email hosting, site builders and "protection" bundles. |
 
-Price reference: a `.com` at Porkbun costs $11.81 a year, the same at renewal (read 19 Nov 2026; check the vendor page). Other registrars with DNS APIs include Cloudflare Registrar (at-cost pricing) and Namecheap.
+Price reference: a `.com` at Porkbun costs $11.81 a year, and the same at renewal (read 19 Nov 2026; check the vendor page). Cloudflare Registrar (at-cost pricing) and Namecheap also have DNS APIs.
 
 ## Buying: step by step
 
-1. List 1.5x the names you need. Some will be taken.
-2. Check availability in the registrar's search. Drop any name marked "premium".
+1. List 1.5x the names you need, because some names are taken.
+2. Check availability in the registrar's search. Remove any name marked "premium".
 3. Put the names in the cart. A person approves the total and clicks buy. Scripts and agents never buy domains.
 4. At checkout, turn on WHOIS privacy and auto-renew. Turn off every add-on.
-5. Record each domain, the purchase date and the order number in your fleet sheet (a private file, never in a repo).
-6. Set the DNS records the same day (see [A2](a2-dns-auth.md)). The age clock that matters to filters starts when the domain has working DNS.
+5. Record each domain, purchase date and order number in the private fleet sheet.
+6. Set the DNS records the same day (see [A2](a2-dns-auth.md)). The domain age that filters count starts with working DNS.
 
 ## Domain age
 
-New domains carry no reputation. Filters treat mail from a domain registered yesterday with suspicion.
+Filters do not trust mail from a domain registered yesterday.
 
 1. Set DNS (MX, SPF, DMARC, and the site redirect) on day 0.
 2. Wait 7 days or more before any inbox on the domain starts warmup.
 3. Warm up the inboxes for 14 to 21 days (see [A4](a4-warmup.md)).
 4. Start cold sends at low volume after the warmup gate.
 
-So a domain bought today sends its first cold email in about 4 weeks. Plan purchases a month ahead of the capacity you need. Buying domains early and letting them age costs only the registration fee.
+A domain bought today sends its first cold email in about 4 weeks, so buy domains a month early. Early purchase costs only the registration fee.
 
-Track age with RDAP, the modern WHOIS. Example:
+Track age with RDAP, the modern WHOIS:
 
 ```bash
 curl -s https://rdap.verisign.com/com/v1/domain/getacme.com \
@@ -116,37 +121,33 @@ curl -s https://rdap.verisign.com/com/v1/domain/getacme.com \
 
 ## What the domain shows in a browser
 
-People who get your email often type the sending domain into a browser, or a filter fetches it. The domain must resolve to something real.
-
-Two options:
+Readers type the sending domain into a browser, and some filters fetch it. Start with a 301 redirect. Move to a one-page site if your own placement tests show a gap.
 
 | Option | Setup | Pros | Cons |
 |---|---|---|---|
-| 301 redirect to `https://acme.com` | Registrar URL forwarding, or a small redirect rule at the DNS host | Free, no upkeep, the reader lands on the real site | The domain has no content of its own |
-| One-page site | A static page on the domain: company name, one line on what you do, a link to `acme.com`, a contact address | The domain has its own content | Hosting and HTTPS to maintain |
+| 301 redirect to `https://acme.com` | Registrar forwarding or a DNS host rule | Free, no upkeep | No content of its own |
+| One-page site | Company name, one line on what you do, a link to `acme.com`, a contact address | Own content | Hosting and HTTPS upkeep |
 
-One operator's measured result: before a side-by-side test started (10 to 23 Nov 2026), the domains that later got a one-page site placed 44 of 50 seed emails (88%) in the Gmail primary inbox, and the redirect group placed 36 of 43 (84%). The gap is not significant. Start with the 301 redirect. Move to a one-page site if your own placement tests show a gap.
+One operator's measured result predates a side-by-side test (10 to 23 Nov 2026). Its later one-page-site domains placed 44 of 50 seed emails (88%) in the Gmail primary inbox. The redirect group placed 36 of 43 (84%). The gap is not significant.
 
-Either way:
-
-- Serve HTTPS. A domain that errors in a browser looks abandoned.
-- Use a permanent (301) redirect, not a temporary (302) one.
-- Do not leave the registrar's parking page with ads.
+- Serve HTTPS. A domain that shows an error looks abandoned.
+- Use a permanent (301) redirect, never a temporary (302) one.
+- Remove the registrar's parking page with ads.
 
 ## Keep sending domains out of the email body
 
-Filters look up every domain in the message body and links against blocklists such as SURBL. Keep the body clean:
+Filters check every domain in the body and links against blocklists such as SURBL.
 
-1. No link to the sending domain in the body or signature.
-2. No link at all in step 1 (see [A7](a7-copy-checklist.md)).
-3. No signature image hosted on the sending domain.
-4. If you use open or click tracking, use a custom tracking domain (see [A2](a2-dns-auth.md)). If you can, turn tracking off.
+1. Put no link to the sending domain in the body or signature.
+2. Put no link at all in step 1 (see [A7](a7-copy-checklist.md)).
+3. Host no signature image on the sending domain.
+4. Turn off open and click tracking. If you need tracking, use a custom tracking domain (see [A2](a2-dns-auth.md)).
 
-One operator's domains got listed even with no links in the body, because spam reports and spam-trap hits carry the `From` domain. Verify every list and keep volume per inbox low.
+Spam reports and spam-trap hits carry the `From` domain, so one operator's domains got listed with no links in the body. Verify every list and keep volume per inbox low.
 
 ## Fleet sheet
 
-Keep one private sheet for the fleet (outside any repo; it is in `.gitignore` patterns as `state/`). One row per domain:
+Keep one private sheet for the fleet, outside every repo (`.gitignore` blocks it as `state/`). Use one row per domain:
 
 | Column | Example |
 |---|---|
@@ -160,8 +161,6 @@ Keep one private sheet for the fleet (outside any repo; it is in `.gitignore` pa
 | Status | warming / live / spare / resting / retired |
 | Last health check | 2026-12-15, clean |
 
-Status rules:
-
 | Status | Meaning | Cold sends |
 |---|---|---|
 | warming | Inside the 21-day warmup | 0 |
@@ -172,13 +171,13 @@ Status rules:
 
 ## Checklist
 
-- [ ] Names follow a brand pattern; no hyphens, digits or misspellings
+- [ ] Brand-pattern names; no hyphens, digits or misspellings
 - [ ] `.com` only
 - [ ] 1 domain per 2 to 3 inboxes, plus 1 spare per 4 live domains
 - [ ] WHOIS privacy on, auto-renew on, no add-ons
 - [ ] DNS set on day 0, warmup starts day 7 or later
-- [ ] Domain redirects (301) to the main site over HTTPS
-- [ ] Main brand domain is not in the fleet
+- [ ] 301 redirect to the main site over HTTPS
+- [ ] Main domain not in the fleet
 - [ ] Fleet sheet updated
 
 Next: [A2. DNS authentication](a2-dns-auth.md)

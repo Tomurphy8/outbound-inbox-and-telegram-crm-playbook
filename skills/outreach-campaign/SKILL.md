@@ -1,17 +1,22 @@
 ---
 name: outreach-campaign
-description: Run a Telegram outreach campaign through ChainBD (formerly ChainRM) for people who know you or asked to hear from you: build the list from tags, drop do-not-contact, check each live thread, draft a personal first line per person, queue drafts for human approval, one follow-up, log every touch. Use for "Telegram campaign", "DM follow-ups", "message event contacts", "ChainBD campaign", "partner outreach on Telegram".
+description: Run a Telegram outreach campaign through ChainBD (formerly ChainRM) for people who know you or asked to hear from you, with a person approving every message.
 ---
 
 # Outreach campaign (ChainBD and Telegram)
 
-Queue personal Telegram messages for people with a real relationship to the team, and let a person approve each send
-in the ChainBD app. Rules: `docs/b5-telegram-outreach-rules.md`. API: `docs/b3-api.md`.
+People who know you get a personal message at the right time, and your Telegram account stays in good standing.
+
+Queue the messages through the ChainBD API, and let a person approve each send in the ChainBD app.
+
+Rules: `docs/b5-telegram-outreach-rules.md`. API: `docs/b3-api.md`.
 
 ## When to Use
 - Follow-ups to event contacts who gave you their handle.
 - Moving an email reply to Telegram after the person agreed.
-- Updates to existing customers, partners or a warm list built from shared groups where the topic fits.
+- Updates to customers, partners, or a warm list from shared groups where the topic fits.
+- Trigger phrases: "Telegram campaign", "DM follow-ups", "message event contacts", "ChainBD campaign", "partner outreach on Telegram".
+
 Do not use it for cold lists of strangers, scraped group members or bought lists.
 
 ## Quick Reference
@@ -27,31 +32,30 @@ Do not use it for cold lists of strangers, scraped group members or bought lists
 | Product limits | 45 to 90 s between campaign sends; 30 sends a minute; 1 message per chat per 30 s; 60 API writes a minute |
 
 ## Procedure
-1. Load the env and confirm the key: `python3 reference/chainrm_client.py whoami`. Expected: the scopes you chose.
+1. Load the env and check the key: `python3 reference/chainrm_client.py whoami`. Expected: the scopes you chose.
 2. Read today's budget: `python3 reference/chainrm_client.py settings`. Note `rateLimit.remaining`.
-3. Build the list: `python3 reference/chainrm_client.py contacts --all --json`, keep contacts with the campaign's
-   source tag, drop every contact tagged `do-not-contact`, and drop anyone messaged by the team in the last 14 days.
-4. For each person, read the live thread in the app (or `GET /messages/<peerId>`). Skip anyone who already replied,
-   asked to stop, or is in a conversation with a teammate.
-5. Draft one message per person: a first line that refers to the real context (the event, the email reply, the
-   shared project), one concrete fact or number, one short question. Under 4096 characters; aim for 3 lines.
-6. Show the owner the list and every draft. Stop and ask. Remove anyone the owner removes.
-7. Queue the approved drafts: `python3 reference/chainrm_client.py queue --recipient <username> --body "<text>" --apply`.
-   Telegram items carry the `no_reply_since` check, so a send is cancelled if the person replies first.
-8. A person approves the queue in the ChainBD app. The agent never approves (the approve endpoint returns 403 for any API key).
-9. Tag every contact with the campaign tag: `chainrm_client.py tag --telegram-id <id> --tag-id <tag> --apply`.
-10. Day 4 to 7: one follow-up only to people with no reply, through the same queue. Then stop.
-11. On any "stop", "remove me" or similar: add `do-not-contact` the same day and cancel their queued items.
+3. Get the contacts: `python3 reference/chainrm_client.py contacts --all --json`.
+4. Keep the campaign's source tag. Drop `do-not-contact` and anyone the team messaged in the last 14 days.
+5. Read each live thread in the app (or `GET /messages/<peerId>`). Skip people who replied, asked to stop, or talk with a teammate.
+6. Draft one message per person: a first line on the real context (event, email reply, shared project), one fact, one short question.
+7. Keep each draft under 4096 characters. Aim for 3 lines.
+8. Show the owner the list and every draft. Stop and ask. Remove each person the owner removes.
+9. Queue the approved drafts: `python3 reference/chainrm_client.py queue --recipient <username> --body "<text>" --apply`.
+   The `no_reply_since` check cancels a send if the person replies first.
+10. A person approves the queue in the ChainBD app. The approve endpoint returns 403 for any API key.
+11. Tag every contact with the campaign tag: `chainrm_client.py tag --telegram-id <id> --tag-id <tag> --apply`.
+12. On day 4 to 7 after the first message, queue one follow-up to people with no reply. Then stop.
+13. On "stop", "remove me" or any removal request, add `do-not-contact` the same day and cancel their queued items.
 
 ## Pitfalls
-- An X or GitHub handle is not proof of a Telegram username. Confirm it from the person or a shared chat.
-- Check the live thread, not a saved log: a teammate may have replied by hand an hour ago.
-- Messages to group chats need their own draft and the owner's approval per chat.
-- `PUT /contacts/<telegramId>/tags` replaces the whole tag set. The client sends existing tags plus the new one.
-- Contacts pages use `page=`, not offset. Email is not a server-side search field; the client filters locally.
-- If sends start failing, check the account with @SpamBot and stop new outreach until it is clear.
+- An X or GitHub handle does not prove a Telegram username. Get it from the person or a shared chat.
+- Check the live thread. A teammate may have replied by hand an hour ago.
+- A message to a group chat needs its own draft and the owner's approval.
+- `PUT /contacts/<telegramId>/tags` replaces the whole tag set. The client sends the existing tags plus the new one.
+- Contacts pages use `page=`, not offset. The server cannot search by email, so the client filters locally.
+- If sends fail, check the account with @SpamBot. Stop new outreach until it is clear.
 
 ## Verification
-- Every queued item maps to one approved draft; `GET /outreach/pending` count matches the approved list.
-- Every contact in the campaign carries the campaign tag; nobody tagged `do-not-contact` was queued.
-- Replies are counted per campaign in `chainrm_client.py campaigns` and recorded in the weekly report.
+- The `GET /outreach/pending` count matches the approved drafts.
+- Every campaign contact has the campaign tag. The queue holds nobody tagged `do-not-contact`.
+- The weekly report records the replies per campaign from `chainrm_client.py campaigns`.

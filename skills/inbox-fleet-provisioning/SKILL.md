@@ -1,22 +1,25 @@
 ---
 name: inbox-fleet-provisioning
-description: Set up cold-email sending domains and mailboxes end to end: lookalike domains, MX, SPF, DKIM and DMARC records, Google Workspace users through the Admin SDK, 2-step verification and app passwords or OAuth, the Smartlead connection, warmup settings and the first health check. Use for "set up sending domains", "add inboxes", "new mailbox fleet", "replace a burned domain", "connect inboxes to Smartlead", "start warmup".
+description: Turn new sending domains into warmed, monitored inboxes that connect to the sequencer, from DNS records to the first health check.
 ---
 
 # Inbox fleet provisioning
 
-Turn a new lookalike domain into warmed, monitored mailboxes connected to the sequencer. The scripts live in
-`reference/` of the playbook repo. Every script is a dry run until a person adds `--apply`.
+You get warmed inboxes that are ready for cold email, and your main domain stays out of the risk.
+
+Buy and set up sending domains, create the inboxes, connect them to the sequencer and warm them up.
+
+The scripts are in `reference/` of the playbook repo. Every script is a dry run until a person adds `--apply`.
 
 ## When to Use
-- A team needs its first sending domains and mailboxes.
-- The fleet needs more capacity (more domains and inboxes).
-- A domain is listed on Spamhaus DBL or keeps failing placement and must be replaced by a spare.
+- A team needs its first sending domains and inboxes, or more capacity.
+- A domain is on Spamhaus DBL or fails placement again and again. Replace it with a spare.
+- Trigger phrases: "set up sending domains", "add inboxes", "new mailbox fleet", "replace a burned domain", "connect inboxes to Smartlead", "start warmup".
 
 ## Quick Reference
 | Item | Value |
 |---|---|
-| Domains | .com only, lookalikes of the main brand (`getacme.com`, `tryacme.com`, `acmehq.com`) |
+| Domains | .com only, close to the main domain (`getacme.com`, `tryacme.com`, `acmehq.com`) |
 | Inboxes per domain | 2 to 3, each owned by a real team member |
 | Spares | 1 warmed spare domain per 4 live domains |
 | Domain age before warmup | 7+ days with DNS set |
@@ -39,37 +42,37 @@ reference/health_check.sh getacme.com
 ```
 
 ## Procedure
-1. Count what you need: inboxes = planned cold sends a day / 20. Domains = inboxes / 3, rounded up, plus 1 spare per 4.
-2. Build an itemised cost table (domains a year, seats a month, sequencer plan, verifier, placement tests) from
-   `docs/c3-pricing.md`. Stop and ask the budget owner. A person buys the domains and seats; the agent never buys.
-3. At the registrar (person): WHOIS privacy on, auto-renew on, no add-ons. Set a 301 redirect to the main site.
-4. Write the DNS records. Run `dns_records.sh <domain>` first and show the output; then run it with `--apply`.
+1. Count what you need. Inboxes = planned cold sends a day / 20. Domains = inboxes / 3, rounded up, plus 1 spare per 4.
+2. Make an itemised cost table from `docs/c3-pricing.md`. Stop and ask the budget owner.
+3. A person buys the domains and seats. The agent never buys.
+4. At the registrar (person): WHOIS privacy and auto-renew on, no add-ons, a 301 redirect to the main site.
+5. Run `dns_records.sh <domain>`, then run it with `--apply`.
    Expected: one MX, one SPF, one DMARC line per domain, then "NOTE: DKIM not set".
-5. Wait 7 days with DNS set before warmup starts (domain age).
-6. Create the users: dry run, then `--apply`. On the first run for a new domain the script adds it to the org and
-   stops: publish the verification TXT record Google shows, wait for it to resolve, run again.
+6. Wait 7 days with DNS set before warmup starts (domain age).
+7. Create the users with a dry run, then with `--apply`. On a new domain, the first run adds the domain and stops.
+8. Publish the verification TXT record that Google shows. When it resolves, run the script again.
    Expected: `created jordan@getacme.com` per user and a mode-600 temporary password file outside the repo.
-7. Person: Admin console > Apps > Google Workspace > Gmail > Authenticate email > generate a 2048-bit DKIM key for the
-   domain. Publish it with `dns_records.sh <domain> --dkim '<value>' --apply`, then click "Start authentication".
-8. Each mailbox owner signs in, sets a password, turns on 2-step verification. Connect the mailbox to Smartlead with
-   the OAuth button (preferred) or an app password through `connect_smartlead.py add` (it prompts; never pass the
-   password on the command line). Cold cap 0.
-9. Turn on warmup for each mailbox with the Quick Reference settings.
-10. Add the domain to Google Postmaster Tools and to `DOMAINS_FILE` so the daily checks pick it up.
-11. Run `health_check.sh <domain>`. Expected: MX, SPF, DMARC, DKIM ok; DBL and SURBL clean; exit 0.
-12. Day 14 to 21: read warmup stats (0 spam) and seed placement (85%+ for 7 days). Only then raise the cap to 5 with
-    `connect_smartlead.py cap --max-per-day 5 --apply` and attach the inbox to a campaign.
+9. Person: in Admin console > Apps > Google Workspace > Gmail > Authenticate email, generate a 2048-bit DKIM key.
+10. Publish it with `dns_records.sh <domain> --dkim '<value>' --apply`. Then click "Start authentication".
+11. Each inbox owner signs in, sets a password and turns on 2-step verification.
+12. Connect each inbox to Smartlead by OAuth (preferred), or by app password through `connect_smartlead.py add`
+    (it prompts; never put the password on the command line). Set the cold cap to 0.
+13. Turn on warmup for each inbox with the Quick Reference settings.
+14. Add the domain to Google Postmaster Tools and to `DOMAINS_FILE` for the daily checks.
+15. Run `health_check.sh <domain>`. Expected: MX, SPF, DMARC, DKIM ok; DBL and SURBL clean; exit 0.
+16. On day 14 to 21, check warmup (0 spam) and seed placement (85%+ for 7 days).
+17. Then raise the cap to 5 with `connect_smartlead.py cap --max-per-day 5 --apply` and attach the inbox to a campaign.
 
 ## Pitfalls
-- App passwords exist only after 2-step verification is on. The login password never goes into the sequencer.
-- A second SPF record breaks SPF for the whole domain. Merge into one `v=spf1` record.
-- Users cannot be created on an unverified secondary domain. Publish the verification TXT first.
-- The main brand domain and owned brand-adjacent domains never join the fleet. A listing there hits company mail.
-- Cheap TLDs attract blocklist listings (one operator saw all 16 .info sending domains listed on SURBL). Buy .com.
-- Invented sender personas mislead readers and can breach marketing law in some markets. Every sender is a real team member.
-- Microsoft 365: connect through OAuth and keep tenant security defaults and MFA on.
+- App passwords need 2-step verification. The login password never goes into the sequencer.
+- A second SPF record breaks SPF. Merge into one `v=spf1` record.
+- Google cannot create users on an unverified secondary domain. Publish the verification TXT first.
+- Keep the main domain and other brand domains out of the fleet. A listing there hits company mail.
+- Cheap TLDs attract listings (one operator saw all 16 .info sending domains listed on SURBL). Buy .com.
+- Every sender is a real team member. Invented personas can break marketing law.
+- Microsoft 365: connect through OAuth. Keep tenant security defaults and MFA on.
 
 ## Verification
 - `reference/health_check.sh <every new domain>` exits 0.
-- `python3 reference/connect_smartlead.py list` shows each new mailbox with `warmup=ACTIVE` and `cap=0` until the gate.
-- No password, key or temporary-password file is inside the repo: `git status` shows none, and `.gitignore` covers `*creds*`.
+- `python3 reference/connect_smartlead.py list` shows each new inbox with `warmup=ACTIVE` and `cap=0` until the gate.
+- `git status` shows no password, key or temporary-password file, and `.gitignore` covers `*creds*`.

@@ -1,8 +1,21 @@
 # B3. ChainBD API reference
 
-Every example below uses placeholder data. Run read calls freely. Run write calls only after you read [B5](b5-telegram-outreach-rules.md).
+Scripts and agents read and update ChainBD; a person approves every outreach message.
+
+Check keys and limits, read chats, add contacts and tags, draft campaigns and queue messages.
+
+## In this doc
+
+- [Basics](#basics)
+- [Contacts](#contacts-and-tags)
+- [Messages](#messages)
+- [Campaigns](#campaigns)
+- [Outreach queue](#agent-safe-path-the-outreach-queue)
+- [Reference client](#the-reference-client)
 
 ## Basics
+
+Examples use placeholder data. Read [B5](b5-telegram-outreach-rules.md) before any write call.
 
 | Item | Value |
 |---|---|
@@ -13,7 +26,7 @@ Every example below uses placeholder data. Run read calls freely. Run write call
 | Capability map | `GET /agent/manifest` (machine-readable list of tools) |
 | MCP endpoint | `https://app.trychainrm.com/mcp` (same key as Bearer token) |
 
-Set the env var once per shell:
+Once per shell:
 
 ```bash
 set -a; . ~/.config/outbound-playbook/env; set +a
@@ -27,7 +40,7 @@ export API=https://app.trychainrm.com/api
 | 200, 201 | OK | |
 | 400 | Bad input (`TEXT_EMPTY`, `TEXT_TOO_LONG`, missing field) | Fix the body |
 | 401 | Key missing, wrong or revoked; or Telegram session missing | Check the key; reconnect Telegram in the app |
-| 403 | Scope missing, plan limit (`upgradeRequired: true`), or `HUMAN_APPROVAL_REQUIRED` | Use a key with the scope; upgrade; or let a human approve |
+| 403 | Scope missing, plan limit (`upgradeRequired: true`), or `HUMAN_APPROVAL_REQUIRED` | Use a key with the scope; upgrade; or let a person approve |
 | 404 | Not found (`DIALOG_NOT_FOUND`) | Check the ID |
 | 429 | Rate limited (`RATE_LIMITED`) | Wait the `Retry-After` seconds, then retry once |
 | 500 | Server or Telegram error (`SEND_FAILED`) | Do not retry a send blindly; check the chat in Telegram first |
@@ -43,7 +56,7 @@ export API=https://app.trychainrm.com/api
 | Campaign pacing | 45 to 90 seconds between sends |
 | Daily Telegram sends | 20 to 30 (new), 50 to 100 (1 to 3 months), 100 to 200 (3+ months), or your lower cap |
 
-Handle 429 like this:
+On 429, retry once:
 
 ```python
 import time, urllib.error
@@ -59,12 +72,12 @@ def call_with_retry(fn):
         return fn()   # one retry only; a second 429 stops the run
 ```
 
-Never loop on 429 for sends. A second 429 means you are sending too fast. Stop and lower the pace.
+A second 429 means you send too fast. Stop and lower the pace.
 
 ## Preflight
 
 ### GET /agent/whoami
-Returns the key's scopes, the plan and the limits. Run it before any job.
+Run it before any job.
 
 ```bash
 curl -s "$API/agent/whoami" -H "Authorization: Bearer $CHAINRM_API_KEY"
@@ -75,7 +88,7 @@ curl -s "$API/agent/whoami" -H "Authorization: Bearer $CHAINRM_API_KEY"
 ```
 
 ### GET /settings
-Your settings and the live send budget for today. Scope: any.
+Settings and today's send budget. Scope: any.
 
 ```bash
 curl -s "$API/settings" -H "Authorization: Bearer $CHAINRM_API_KEY"
@@ -91,7 +104,7 @@ curl -s "$API/settings" -H "Authorization: Bearer $CHAINRM_API_KEY"
 }
 ```
 
-Read `rateLimit.remaining` before any send job. If it is 0, stop.
+If `rateLimit.remaining` is 0, stop.
 
 ## Dialogs and folders
 
@@ -116,10 +129,8 @@ curl -s "$API/dialogs?limit=200" -H "Authorization: Bearer $CHAINRM_API_KEY"
 }
 ```
 
-Use: find unreplied chats (`unreadCount > 0`), find the dialog ID to reply in, build a daily "chats waiting on you" list.
-
 ### GET /dialogs/folders
-Your Telegram folders and the chat IDs in each. Scope: any.
+Scope: any.
 
 ```bash
 curl -s "$API/dialogs/folders" -H "Authorization: Bearer $CHAINRM_API_KEY"
@@ -129,14 +140,12 @@ curl -s "$API/dialogs/folders" -H "Authorization: Bearer $CHAINRM_API_KEY"
 { "folders": [ { "id": 2, "title": "Partners", "includePeers": ["100200300", "100200301"], "emoticon": null } ] }
 ```
 
-Note: group and channel IDs can appear with or without a `-100` prefix in different tools. Normalize IDs (strip a leading `-100` or `-`) before you compare them.
+Before you compare chat IDs, remove a leading `-100` or `-`.
 
 ## Contacts and tags
 
 ### GET /contacts/crm
-CRM contacts with their tags. Query: `page` (from 1), `limit` (default 50, max 10000), `search` (name, username, phone), `tagIds` (comma-separated). Scope: any.
-
-Pagination uses `page`. An `offset` parameter is ignored.
+Query: `page` (from 1; `offset` is ignored), `limit` (default 50, max 10000), `search` (name, username, phone), `tagIds` (comma-separated). Scope: any.
 
 ```bash
 curl -s "$API/contacts/crm?page=1&limit=100&search=rivera" \
@@ -168,7 +177,7 @@ curl -s "$API/contacts/crm?page=1&limit=100&search=rivera" \
 Loop over pages until `hasMore` is false.
 
 ### POST /contacts/crm
-Create a contact. Scope: contacts or write. Only `displayName` is required.
+Scope: contacts or write. Only `displayName` is required.
 
 ```bash
 curl -s -X POST "$API/contacts/crm" \
@@ -187,7 +196,7 @@ curl -s -X POST "$API/contacts/crm" \
 { "contact": { "id": "c_123", "displayName": "Sam Rivera", "email": "sam@example.org" } }
 ```
 
-Search first (`GET /contacts/crm?search=`) to avoid duplicates. See the dedup rules in [B4](b4-email-to-telegram-handoff.md).
+Search first to prevent duplicates ([B4](b4-email-to-telegram-handoff.md)).
 
 ### GET /tags and POST /tags
 
@@ -204,9 +213,7 @@ curl -s -X POST "$API/tags" \
 ```
 
 ### PUT /contacts/:telegramId/tags
-Set a contact's tags. The path parameter is the contact's Telegram ID. Scope: contacts or write.
-
-This call replaces the whole tag set. Send the full list, old tags included, or the old tags are lost.
+Scope: contacts or write. This call replaces the whole tag set.
 
 ```bash
 curl -s -X PUT "$API/contacts/555000111/tags" \
@@ -214,14 +221,12 @@ curl -s -X PUT "$API/contacts/555000111/tags" \
   -d '{ "tagIds": ["t_1", "t_7", "t_9"] }'
 ```
 
-Safe pattern: read the contact's current tags, add the new ID, then PUT the merged list.
+Read the current tags, add the new ID, then PUT the merged list.
 
 ## Messages
 
 ### POST /messages/send
-Send one Telegram message from your account. Scope: messages, campaigns or write.
-
-Body: `userId` (or `dialogId`), `message` (or `text`), optional `replyToMessageId`. Max 4,096 characters.
+Scope: messages, campaigns or write. Body: `userId` (or `dialogId`), `message` (or `text`), optional `replyToMessageId`. Max 4,096 characters.
 
 ```bash
 curl -s -X POST "$API/messages/send" \
@@ -240,12 +245,12 @@ curl -s -X POST "$API/messages/send" \
 | 429 | `RATE_LIMITED` | Over 30 a minute, or a second message to the same dialog within 30 seconds |
 | 500 | `SEND_FAILED` | Telegram refused the send; check the account with @SpamBot |
 
-Every send writes a row to the message log with source `api` or `manual`. Use this endpoint for replies to people who wrote to you. For new outreach from an agent, use the queue below.
+Use it for replies; agents use the queue below. Each send is logged as `api` or `manual`.
 
 ## Campaigns
 
 ### GET /campaigns
-All campaigns with steps, recipients and stats. Scope: any.
+Scope: any.
 
 ```bash
 curl -s "$API/campaigns" -H "Authorization: Bearer $CHAINRM_API_KEY"
@@ -273,10 +278,10 @@ curl -s "$API/campaigns" -H "Authorization: Bearer $CHAINRM_API_KEY"
 }
 ```
 
-`responseRate` is replied recipients divided by sent recipients, as a whole percent.
+`responseRate` = replied / sent recipients, as a whole percent.
 
 ### POST /campaigns
-Create a campaign as a draft. Scope: campaigns or write. Up to 5 steps. The Free plan allows 1 step and 2 active campaigns; over the limit you get 403 with `upgradeRequired: true`.
+Scope: campaigns or write. Up to 5 steps. Free allows 1 step and 2 active campaigns; over that, 403 with `upgradeRequired: true`.
 
 ```bash
 curl -s -X POST "$API/campaigns" \
@@ -294,16 +299,16 @@ curl -s -X POST "$API/campaigns" \
 { "campaign": { "id": "cmp_1", "status": "draft", "messages": [ { "orderIndex": 0, "delayDays": 0 }, { "orderIndex": 1, "delayDays": 4 } ] } }
 ```
 
-Leave `scheduledAt` out to keep the campaign as a draft. Then:
+With no `scheduledAt`, it stays a draft. Then:
 
 | Step | Endpoint | Who |
 |---|---|---|
 | Add recipients | `POST /campaigns/:id/recipients` | Script or app |
-| Review copy and list | App | Human |
-| Start | `POST /campaigns/:id/send` | Human, in the app |
+| Review copy and list | App | Person |
+| Start | `POST /campaigns/:id/send` | Person, in the app |
 | Pause or resume | `POST /campaigns/:id/pause`, `/resume` | Anyone with campaigns scope |
 
-Keep the start in human hands. Before start, filter out every contact tagged `do-not-contact`.
+Remove every `do-not-contact` contact before the start.
 
 ## Pipeline
 
@@ -321,14 +326,14 @@ curl -s -X POST "$API/pipeline/opportunities" \
 { "opportunity": { "id": "op_9", "name": "Partner: payouts pilot", "stageId": "st_1", "value": 24000 } }
 ```
 
-`name` and `stageId` are required. Free plans cap the number of deals.
+`name` and `stageId` are required. Free plans cap deals.
 
 ## Agent-safe path: the outreach queue
 
-Agents queue drafts. A person approves each draft in the app before it sends.
+Agents queue drafts. A person approves each one in the app.
 
 ### POST /outreach/queue
-Scope: write. Channels: `telegram` or `email` (email needs a `subject`). `vars` fill `{{name}}` style fields; a missing var rejects the item. A built-in copy check rejects some patterns (for example em-dashes). `preSendCheck: "no_reply_since"` holds the item if the person has replied since it was queued.
+Scope: write. Channels: `telegram` or `email` (needs a `subject`). A missing `{{name}}` var or a failed copy check (for example em-dashes) rejects the item. `preSendCheck: "no_reply_since"` holds it if the person replied since.
 
 ```bash
 curl -s -X POST "$API/outreach/queue" \
@@ -360,7 +365,7 @@ curl -s -X POST "$API/outreach/queue" \
 
 ## The reference client
 
-`reference/chainrm_client.py` wraps these calls with stdlib Python. It reads `CHAINRM_API_KEY` and `CHAINRM_API_BASE` from the environment.
+`reference/chainrm_client.py` wraps these calls in stdlib Python. It reads `CHAINRM_API_KEY` and `CHAINRM_API_BASE`.
 
 | Command | What it does | Writes? |
 |---|---|---|
@@ -376,7 +381,7 @@ curl -s -X POST "$API/outreach/queue" \
 | `queue --recipient ... --body ...` | Queue a draft for approval | Dry run unless `--apply` |
 | `send --user-id ... --message ...` | Send now | Dry run unless `--send`, then typed confirmation |
 
-The `send` command waits at least 60 seconds between sends, checks `rateLimit.remaining` first, and keeps its own daily cap (`CHAINRM_DAILY_CAP`, default 15). It stops on the first 429 it cannot clear.
+`send` checks `rateLimit.remaining`, waits 60 seconds or more between sends, and applies `CHAINRM_DAILY_CAP` (default 15). It stops on a 429 that it cannot clear.
 
 ```bash
 python3 reference/chainrm_client.py whoami
@@ -385,7 +390,7 @@ python3 reference/chainrm_client.py queue --recipient samrivera --body "Hi Sam, 
 python3 reference/chainrm_client.py queue --recipient samrivera --body "Hi Sam, thanks for the reply on email." --apply
 ```
 
-Use it from Python:
+From Python:
 
 ```python
 import json

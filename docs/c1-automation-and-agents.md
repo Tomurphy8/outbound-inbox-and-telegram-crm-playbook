@@ -1,6 +1,60 @@
 # C1. Automation and agents
 
-The stack in this playbook runs a few small jobs every day: checks on DNS, blocklists and caps, a reply watcher, reports, and a CRM sync. A small server runs them on a schedule. Claude Code agents do the drafting, checking and reporting, with people approving every send and every purchase.
+Daily checks, alerts and reports run on their own, and a person still approves every send and every purchase.
+
+Set up one small server, schedule the jobs with cron, and give Claude Code agents the drafting and checking work.
+
+In this doc:
+
+- [Repo files and safe defaults](#repo-files-and-safe-defaults)
+- [The server](#the-server)
+- [The schedule](#the-schedule)
+- [How Claude Code agents run the work](#how-claude-code-agents-run-the-work)
+- [Failure modes to plan for](#failure-modes-to-plan-for)
+
+## Repo files and safe defaults
+
+Every script starts as a dry run. A person adds `--apply` to make a change.
+
+```text
+.
+├── README.md
+├── docs/                 A1 to A8, B1 to B5, C1 to C4
+├── reference/            starting-point scripts (dry run by default)
+│   ├── .env.example      every env var, placeholders only
+│   ├── dns_records.sh    MX, SPF, DMARC, DKIM through a DNS provider API
+│   ├── health_check.sh   auth records plus Spamhaus DBL and SURBL
+│   ├── provision_users.py  Google Workspace users through the Admin SDK
+│   ├── connect_smartlead.py  connect inboxes, warmup, daily caps
+│   ├── dkim_watch.py     daily DKIM check with holds and alerts
+│   ├── chainrm_client.py ChainBD API client with send guards
+│   └── crontab.example   the daily and weekly schedule
+└── skills/               Claude Code skills (SKILL.md templates)
+```
+
+Quick start:
+
+1. Read [C4. Runbook](c4-runbook.md) from start to end. It lists every step in order, with an owner.
+2. Copy the env template outside the repo and fill it in:
+   ```bash
+   mkdir -p ~/.config/outbound-playbook
+   cp reference/.env.example ~/.config/outbound-playbook/env
+   chmod 600 ~/.config/outbound-playbook/env
+   set -a; . ~/.config/outbound-playbook/env; set +a
+   ```
+3. Run each script without `--apply` first and read its output:
+   ```bash
+   reference/dns_records.sh getacme.com --provider google
+   reference/health_check.sh getacme.com
+   ```
+4. Install the skills if you use Claude Code: `mkdir -p ~/.claude/skills && cp -R skills/* ~/.claude/skills/`.
+
+Defaults:
+
+- Every script prints its plan and changes nothing until you add `--apply`. A Telegram message also needs `--send` and a typed confirmation.
+- Secrets live in `~/.config/outbound-playbook/env` with mode 600. `.gitignore` blocks `.env`, CSV files, credential files, sessions, `state/` and `logs/`.
+- Agents queue Telegram messages, and a person approves each one in ChainBD. API keys cannot approve.
+- A person makes every purchase (domains, seats, plans) after reading an itemised cost table.
 
 ## The server
 
@@ -27,22 +81,19 @@ chmod 600 ~/.config/outbound-playbook/env
 
 ### Secrets
 
-- Keep every secret in `~/.config/outbound-playbook/env`, mode 600, outside the repo.
-- Use a separate API key per job where the vendor allows it, named for the job.
-- Use the smallest scope: the CRM export job needs a `read` key only.
-- Never print keys in logs. Smartlead takes its key as a URL parameter, so never log full request URLs.
-- Rotate a key when someone leaves, or when a key may have been exposed.
+- Give each job its own named API key where the vendor allows it.
+- Use the smallest scope. The CRM export job needs a `read` key only.
+- Never log full request URLs. Smartlead takes its key as a URL parameter.
+- Rotate a key when someone leaves or it may be exposed.
 
 ### Alerts
-
-Send alerts to a channel your team reads:
 
 | Option | Env vars | Setup |
 |---|---|---|
 | Your own Telegram bot to your own chat | `TELEGRAM_BOT_TOKEN`, `ALERT_CHAT_ID` | Create a bot with @BotFather, send it one message, read your chat ID from `getUpdates` |
 | Slack incoming webhook | `SLACK_WEBHOOK_URL` | Slack app > Incoming Webhooks > add to a channel |
 
-Use a separate bot for alerts. Do not reuse a public FAQ bot.
+Send alerts through a separate bot. Do not use a public FAQ bot.
 
 ```bash
 # test a Telegram alert (token and chat ID come from the env file)
@@ -53,7 +104,7 @@ curl -s "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
 
 ## The schedule
 
-All times UTC. The order matters: checks run before the caps change, and reports run after the checks.
+Checks run before the caps change. Reports run last.
 
 | Time (UTC) | Job | Script | What it does | Alerts on |
 |---|---|---|---|---|
@@ -65,7 +116,7 @@ All times UTC. The order matters: checks run before the caps change, and reports
 | Mon 07:00 | Weekly domain report | your own script | Reply rate per domain vs fleet, placement, listings | Domain 40%+ under fleet on 300+ sends |
 | Every 6 h | CRM export | `reference/chainrm_client.py contacts --all` | Read-only export of ChainBD contacts for reports | Export fails or count drops sharply |
 
-The same block lives in `reference/crontab.example`:
+The same block is in `reference/crontab.example`:
 
 ```cron
 # m  h   dom mon dow  command
@@ -82,9 +133,7 @@ P=/home/outbound/playbook
 0 */6  *   *   *    set -a; . $ENVF; set +a; python3 $P/reference/chainrm_client.py contacts --all --json > $P/state/contacts.json 2>> $P/logs/crm.log
 ```
 
-`jobs/` is where your team's own scripts go (reply poll, reports). The `reference/` scripts are starting points.
-
-Install it:
+Put your team's own scripts (reply poll, reports) in `jobs/`. Install the schedule:
 
 ```bash
 crontab -l > /tmp/cron.bak 2>/dev/null || true
@@ -94,19 +143,19 @@ crontab -l
 
 ### Replies: webhook first, poll as backup
 
-A webhook is faster than polling. Smartlead can call your URL on each `EMAIL_REPLY` event. Host a small HTTPS endpoint on the server, check a shared secret on every call, label the reply and alert. Keep the 5-minute poll as a safety net, and make sure only one of the two acts on each reply (store a "handled" ID).
+Smartlead calls your HTTPS endpoint on each `EMAIL_REPLY` event. Check a shared secret on every call. Keep the 5-minute poll as a backup, and store a "handled" ID per reply so only one of the two acts on it.
 
 ### Job rules
 
-1. Every job has a `--dry-run` or default dry-run mode. Run it dry first after any change.
-2. Every job writes a log line per run with the time and the result.
-3. A job that fails sends one alert, not one per minute. Keep state of the last alert.
-4. A job that changes live settings (caps, pauses) writes what it changed and how to undo it.
-5. Keep jobs that spend money or send messages off the server. People do those tasks.
+1. Run every job dry first after any change.
+2. Log one line per run, with the time and the result.
+3. Send one alert per failure, not one per minute. Keep the state of the last alert.
+4. Log every change to live settings (caps, pauses) and how to undo it.
+5. Keep spending and sending off the server.
 
 ## How Claude Code agents run the work
 
-Claude Code can draft copy, score it, build lists, check DNS, read reports, triage replies and update the CRM. The skills in `skills/` ([C2](c2-claude-skills.md)) give it the procedures. A person approves every send and every spend.
+Claude Code drafts and scores copy, builds lists, checks DNS, reads reports, triages replies and updates the CRM. The skills in `skills/` ([C2](c2-claude-skills.md)) give it the procedures.
 
 ### Division of work
 
@@ -116,7 +165,7 @@ Claude Code can draft copy, score it, build lists, check DNS, read reports, tria
 | Score copy against the checklist ([A7](a7-copy-checklist.md)) | Yes | Reads the score table |
 | Build and verify lead lists | Yes | Approves list source and size |
 | DNS record plan for a new domain | Yes (dry run) | Applies at the registrar, or approves `--apply` |
-| Buy domains, mailboxes, plans, credits | No | Always |
+| Buy domains, inboxes, plans, credits | No | Always |
 | Create accounts with vendors | No | Always |
 | Start a campaign | No | Always |
 | Send a Telegram message | Queues a draft | Approves in ChainBD |
@@ -125,11 +174,12 @@ Claude Code can draft copy, score it, build lists, check DNS, read reports, tria
 
 ### The gates
 
-1. Run every script and agent action that writes as a dry run first. The agent shows the plan (which records, which leads, which settings), and a person reads it.
-2. Load copy into a sequencer only after it passes two checks: the scorer (automatic points, banned patterns, links in step 1) and a second agent that reads the copy cold, with only the checklist and the list description. The second agent does not see the first agent's reasoning, so it does not inherit its blind spots.
-3. A person approves every send. Email campaigns start only when a person clicks start. Telegram messages from agents go to the ChainBD outreach queue, and a person approves them in the app. API keys cannot approve a ChainBD send; the endpoint returns 403.
-4. A person approves every spend. For domains, mailboxes, plan upgrades, data credits and placement tests, the agent prepares an itemised cost table and a person places the order.
-5. Give analysis agents read-only keys. An agent that reads reports gets a `read` key in ChainBD and the narrowest key the sequencer allows. Keys with write rights stay with the jobs that need them.
+1. Run every write as a dry run first. A person reads the plan (records, leads, settings).
+2. Load copy only after the scorer passes it (automatic points, banned patterns, links in step 1).
+3. Then a second agent reads the copy cold, with only the checklist and the list description.
+4. A person clicks start on every email campaign and approves every queued Telegram message in ChainBD. A ChainBD send by API key returns 403.
+5. A person places every order (domains, inboxes, plan upgrades, data credits, placement tests) from the agent's itemised cost table.
+6. Give analysis agents a ChainBD `read` key and the narrowest sequencer key. Write keys stay with the jobs that need them.
 
 ### Example: agent prompt for a weekly review
 
@@ -143,19 +193,16 @@ with the evidence for each. I will approve actions one by one.
 
 ### Logging
 
-- The agent writes what it did to a dated log file in the repo's `logs/` (ignored by git) or your team's ops notes.
-- Every change to a live system has a line: what, when, before, after, who approved.
-- Sends and spends are logged by the vendor (sequencer, ChainBD message log, billing). Check those logs match your notes weekly.
+- The agent logs its work to a dated file in `logs/` (ignored by git) or your team's ops notes.
+- Log each live change on one line: what, when, before, after, who approved.
+- Each week, check the vendor logs (sequencer, ChainBD message log, billing) against your notes.
 
 ### Session-end routine
 
-At the end of each agent session:
-
-1. List every change made to live systems, with the approval for each.
-2. List anything left half done and the exact next step.
-3. Confirm no secret was written to the repo: run `gitleaks detect --no-git --source .`.
-4. Update the skill if a step was wrong or missing, so the next run starts from the fix.
-5. Note any new pitfall in the skill's Pitfalls section.
+1. List every live change, with its approval.
+2. List half-done work, with the exact next step.
+3. Run `gitleaks detect --no-git --source .` to find secrets in the repo.
+4. Fix the skill if a step was wrong or missing, and add any new pitfall to its Pitfalls section.
 
 ## Failure modes to plan for
 
