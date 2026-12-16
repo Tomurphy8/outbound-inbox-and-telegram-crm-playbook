@@ -1,0 +1,15 @@
+# Outbound playbook cron schedule (all times UTC). Install with: crontab reference/crontab.example
+# Paths: the repo lives in $P, secrets in $ENVF (chmod 600, outside the repo), your own scripts in $P/jobs/.
+# Every job here reads or reports. Only dkim_watch --apply writes, and it writes local state files only.
+SHELL=/bin/bash
+ENVF=/home/outbound/.config/outbound-playbook/env
+P=/home/outbound/playbook
+
+# m  h   dom mon dow  command
+30 6   *   *   *    set -a; . $ENVF; set +a; python3 $P/reference/dkim_watch.py run --domains-file $P/state/domains.txt --apply >> $P/logs/dkim.log 2>&1
+45 6   *   *   *    set -a; . $ENVF; set +a; $P/reference/health_check.sh $(cat $P/state/domains.txt) >> $P/logs/health.log 2>&1
+*/5 *  *   *   *    set -a; . $ENVF; set +a; python3 $P/jobs/reply_poll.py >> $P/logs/replies.log 2>&1
+40 12  *   *   *    set -a; . $ENVF; set +a; $P/reference/health_check.sh --blocklists-only $(cat $P/state/domains.txt) >> $P/logs/blocklists.log 2>&1
+0 13   *   *   *    set -a; . $ENVF; set +a; python3 $P/jobs/campaign_report.py >> $P/logs/report.log 2>&1
+0 7    *   *   1    set -a; . $ENVF; set +a; python3 $P/jobs/domain_report.py >> $P/logs/weekly.log 2>&1
+0 */6  *   *   *    set -a; . $ENVF; set +a; python3 $P/reference/chainrm_client.py contacts --all --json > $P/state/contacts.json 2>> $P/logs/crm.log

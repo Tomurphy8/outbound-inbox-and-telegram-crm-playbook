@@ -1,0 +1,22 @@
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+*creds*
+*credentials*
+*.session
+*secret*
+sa.json
+*.pem
+*.key
+
+# Data files (contacts, leads, exports)
+*.csv
+*.jsonl
+
+# Runtime output
+state/
+logs/
+__pycache__/
+*.pyc
+.DS_Store
