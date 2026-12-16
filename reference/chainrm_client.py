@@ -106,8 +106,14 @@ def norm_id(v) -> str:
 
 
 def find_by_telegram_id(tid: str):
+    """Return the one contact with this Telegram ID. Refuse an invalid ID or an ambiguous match."""
     t = norm_id(tid)
-    return next((c for c in all_contacts() if norm_id(c.get("telegramId")) == t), None)
+    if not t or not ID_RE.match(t):
+        sys.exit("invalid Telegram ID")
+    hits = [c for c in all_contacts() if norm_id(c.get("telegramId")) == t]
+    if len(hits) > 1:
+        sys.exit(f"refused: {len(hits)} contacts share Telegram ID {t}; merge them in the CRM first")
+    return hits[0] if hits else None
 
 
 def state_path() -> str:
@@ -227,15 +233,19 @@ def main() -> None:
                 return
             out(call("POST", "/contacts/crm", body), True)
         elif a.cmd == "tag":
+            if not ID_RE.match(a.tag_id or ""):
+                sys.exit("invalid --tag-id")
             c = find_by_telegram_id(a.telegram_id)
             if not c:
                 sys.exit("no contact with that telegramId")
+            # Write to the matched contact's own ID, never the raw argument.
+            path = f"/contacts/{urllib.parse.quote(norm_id(c.get('telegramId')), safe='')}/tags"
             ids = sorted({t["id"] for t in c.get("tags") or [] if t.get("id")} | {a.tag_id})
             # PUT replaces the whole tag set, so send the existing tags plus the new one.
             if not a.apply:
-                out({"dry_run": True, "would_put": f"/contacts/{a.telegram_id}/tags", "body": {"tagIds": ids}}, True)
+                out({"dry_run": True, "would_put": path, "body": {"tagIds": ids}}, True)
                 return
-            out(call("PUT", f"/contacts/{urllib.parse.quote(a.telegram_id)}/tags", {"tagIds": ids}), True)
+            out(call("PUT", path, {"tagIds": ids}), True)
         elif a.cmd == "campaigns":
             r = call("GET", "/campaigns")
             out(r, a.json, [f'{c.get("id")}  {c.get("status"):<10} {c.get("name")}  recipients={len(c.get("recipients") or [])} '
