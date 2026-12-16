@@ -36,6 +36,7 @@ export API=https://app.trychainrm.com/api
 
 | Limit | Value |
 |---|---|
+| All API requests | 200 a minute per IP |
 | API key writes | 60 a minute |
 | `POST /messages/send` | 30 a minute per user |
 | Same dialog | 1 message per 30 seconds |

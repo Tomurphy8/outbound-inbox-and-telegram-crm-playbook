@@ -139,6 +139,8 @@ All scopes can read (GET). Write rights differ:
 
 A key that lacks a scope gets 403 with a message that names the missing scope.
 
+Choose a scope every time you create a key. A key created with no scope gets admin by default.
+
 ## 8. Store the key
 
 Copy `reference/.env.example` to a file outside the repo and fill it in:
